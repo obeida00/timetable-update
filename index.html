@@ -5127,11 +5127,12 @@
         background: #ffffff;
         border: 1px solid #e2e8f0;
         border-radius: 16px;
-        padding: 16px 18px;
-        box-shadow: 0 1px 4px rgba(100, 116, 139, 0.04);
+        padding: 18px 20px;
+        margin-bottom: 14px;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
         display: flex;
         flex-direction: column;
-        gap: 10px;
+        gap: 14px;
       }
 
       .settings-card-header {
@@ -5139,7 +5140,7 @@
         align-items: center;
         justify-content: space-between;
         border-bottom: 1px solid #f1f5f9;
-        padding-bottom: 8px;
+        padding-bottom: 10px;
         margin-bottom: 2px;
       }
 
@@ -5148,31 +5149,95 @@
         align-items: center;
         gap: 8px;
         font-weight: 800;
-        font-size: 0.92rem;
+        font-size: 0.96rem;
         color: #163858;
       }
 
       .settings-card-header .sec-badge {
         font-size: 0.74rem;
         font-weight: 800;
-        padding: 3px 10px;
+        padding: 4px 12px;
         border-radius: 14px;
         background: #f0f7fd;
-        color: #2487d0;
-        border: 1px solid #d3e1ee;
+        color: #0284c7;
+        border: 1px solid #bae6fd;
+      }
+
+      /* تنسيق خاص بنافذة إدارة المدرسة وحساب العمل */
+      #setUser .emis-edit-topbar,
+      #setUser .emis-nav-tabs-line,
+      #setUser .modal-body-content,
+      #setUser .modal-foot {
+        max-width: 960px;
+        margin-left: auto;
+        margin-right: auto;
+        width: 100%;
+      }
+
+      #setUser .emis-edit-title-group {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        flex-direction: row-reverse;
+      }
+
+      #setUser .modal-body-content {
+        padding: 8px 2px 24px;
+      }
+
+      .user-summary-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .user-summary-item {
+        background: #f8fafc;
+        padding: 12px 14px;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+        text-align: right;
+        min-width: 0;
+      }
+
+      .user-summary-item span {
+        font-size: 0.74rem;
+        color: #64748b;
+        font-weight: 700;
+        display: block;
+      }
+
+      .user-summary-item strong {
+        font-size: 0.9rem;
+        color: #163858;
+        margin-top: 4px;
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        text-align: right;
       }
 
       /* حقول الإدخال المحسنة */
       .modern-field-group {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-        gap: 12px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      @media(max-width: 680px) {
+        .user-summary-grid,
+        .modern-field-group {
+          grid-template-columns: 1fr;
+        }
       }
 
       .modern-field {
         display: flex;
         flex-direction: column;
-        gap: 5px;
+        gap: 6px;
+        text-align: right;
       }
 
       .modern-field label {
@@ -5186,23 +5251,25 @@
 
       .modern-field input,
       .modern-field select {
-        height: 40px;
+        height: 42px;
         border-radius: 10px;
-        border: 1.5px solid #e2e8f0;
+        border: 1.5px solid #cbd5e1;
         padding: 0 12px;
         font-size: 0.88rem;
         font-weight: 700;
         color: #1e293b;
-        background: #ffffff;
+        background: #f8fafc;
         transition: all .18s ease;
         box-sizing: border-box;
+        width: 100%;
       }
 
       .modern-field input:focus,
       .modern-field select:focus {
-        border-color: #2487d0;
+        background: #ffffff;
+        border-color: #0284c7;
         outline: none;
-        box-shadow: 0 0 0 3px rgba(36, 135, 208, 0.12);
+        box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
       }
 
       /* زر الحفظ السفلي */
@@ -8638,21 +8705,18 @@
               </div>
 
               <!-- تفاصيل الحساب في سطر واحد متناسق -->
-              <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:2px">
-                <div style="background:#f8fafc;padding:10px 14px;border-radius:12px;border:1px solid #e2e8f0">
-                  <span style="font-size:0.75rem;color:#64748b;font-weight:700;display:block">اسم المستخدم</span>
-                  <strong id="userNameShow"
-                    style="font-size:0.92rem;color:#163858;margin-top:2px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">—</strong>
+              <div class="user-summary-grid">
+                <div class="user-summary-item">
+                  <span>اسم المستخدم</span>
+                  <strong id="userNameShow">—</strong>
                 </div>
-                <div style="background:#f8fafc;padding:10px 14px;border-radius:12px;border:1px solid #e2e8f0">
-                  <span style="font-size:0.75rem;color:#64748b;font-weight:700;display:block">رقم الهاتف المسجل</span>
-                  <strong id="userPhoneShow"
-                    style="font-size:0.92rem;color:#2487d0;direction:ltr;text-align:right;margin-top:2px;display:block">—</strong>
+                <div class="user-summary-item">
+                  <span>رقم الهاتف المسجل</span>
+                  <strong id="userPhoneShow" style="color:#0284c7;direction:ltr">—</strong>
                 </div>
-                <div style="background:#f8fafc;padding:10px 14px;border-radius:12px;border:1px solid #e2e8f0">
-                  <span style="font-size:0.75rem;color:#64748b;font-weight:700;display:block">حساب Google</span>
-                  <strong id="userEmailShow"
-                    style="font-size:0.84rem;color:#0369a1;direction:ltr;text-align:right;margin-top:2px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">—</strong>
+                <div class="user-summary-item">
+                  <span>حساب Google</span>
+                  <strong id="userEmailShow" style="font-size:0.84rem;color:#0369a1;direction:ltr">—</strong>
                 </div>
               </div>
 
