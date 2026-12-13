@@ -4073,13 +4073,20 @@
     @media(max-width:800px) {
 
       /* 1. هيكل ومظهر التطبيق الأصلي (Native App Layout) */
-      html,
+      html {
+        overflow-x: clip !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        height: auto !important;
+      }
+
       body {
         background: #f1f5f9 !important;
         -webkit-user-select: none !important;
         user-select: none !important;
-        overscroll-behavior-y: none !important;
-        overflow-x: hidden !important;
+        overflow: visible !important;
+        padding: 0 !important;
+        height: auto !important;
         -webkit-touch-callout: none !important;
       }
 
@@ -4094,10 +4101,10 @@
       }
 
       .app {
-        padding: 0 12px calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+        padding: 0 10px calc(86px + env(safe-area-inset-bottom, 0px)) !important;
         gap: 10px !important;
-        max-width: 100vw !important;
-        overflow-x: hidden !important;
+        max-width: 100% !important;
+        overflow-x: clip !important;
       }
 
       /* 2. ترويسة التطبيق العلوية (Modern Native App Bar) */
@@ -4105,17 +4112,17 @@
         position: sticky !important;
         top: 0 !important;
         z-index: 1000 !important;
-        margin: 0 -12px 10px !important;
+        margin: 0 -10px 8px !important;
         padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px !important;
         border-radius: 0 0 18px 18px !important;
         flex-direction: row !important;
         align-items: center !important;
         justify-content: space-between !important;
         text-align: right !important;
-        min-height: 56px !important;
+        min-height: 54px !important;
         gap: 8px !important;
         background: #ffffff !important;
-        box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06) !important;
+        box-shadow: 0 3px 14px rgba(15, 23, 42, 0.06) !important;
         border: none !important;
         border-bottom: 1px solid #e2e8f0 !important;
       }
@@ -4594,8 +4601,12 @@
         -webkit-tap-highlight-color: transparent !important;
       }
 
-      button, .btn, .mob-nav-btn, .emis-grid-card, .emis-stat-card {
+      button, .btn, .mob-nav-btn {
         touch-action: manipulation !important;
+      }
+
+      .emis-grid-card, .emis-stat-card, .card, .set-tile {
+        touch-action: pan-y !important;
       }
 
       button:active, .btn:active, .mob-nav-btn:active, .emis-grid-card:active, .emis-stat-card:active {
