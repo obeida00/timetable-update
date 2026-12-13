@@ -8356,12 +8356,12 @@
             <li>بعد التأكد من المبلغ يُفعَّل اشتراكك</li>
           </ol>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px">
-            <button class="btn g" type="button" onclick="sendSubRequestWa()" style="width:100%;margin:0;background:#16a34a;border-color:#16a34a">💬 إرسال عبر واتساب</button>
+            <button class="btn" type="button" onclick="sendSubRequestWa()" style="width:100%;margin:0;background:#16a34a;border-color:#16a34a;color:#ffffff">💬 إرسال عبر واتساب</button>
             <button class="btn g" type="button" onclick="copySubRequestMsg()" style="width:100%;margin:0">📋 نسخ الرسالة</button>
           </div>
           <button class="btn w" type="button" onclick="refreshSubStatusFromCloud()" style="width:100%;margin:0 0 8px">🔄 تحقق من التفعيل الآن</button>
           <button type="button" class="btn g" id="selfActivateBtn" hidden onclick="selfActivatePlan()" style="width:100%;margin:0 0 8px">دفعت — تفعيل اشتراكي</button>
-          <button type="button" class="btn g" id="devActivateBtn" hidden onclick="activatePlanInApp()" style="width:100%;margin:0 0 8px;background:#0284c7;border-color:#0284c7">⚡ تفعيل باقة لزبون (المطور)</button>
+          <button type="button" class="btn primary-solid" id="devActivateBtn" hidden onclick="activatePlanInApp()" style="width:100%;margin:0 0 8px;background:#0284c7;border-color:#0284c7;color:#ffffff">⚡ تفعيل باقة لزبون (المطور)</button>
           <input id="accIn" type="hidden">
           <input id="licIn" type="hidden">
           <button type="button" class="sub-toggle" id="subToggle" hidden></button>
@@ -14076,7 +14076,32 @@ th{background:#145d9b;color:#fff;font-weight:bold}</style></head><body>
           teacherBusy[busyKey(job.teacherId, d, p)] = 1;
         }
         const tmap = {}; (db.teachers || []).forEach(x => tmap[x.id] = x);
+        const smap = {}; (db.subjects || []).forEach(x => smap[x.id] = x);
         const tNeed = {}; jobs.forEach(j => tNeed[j.teacherId] = (tNeed[j.teacherId] || 0) + 1);
+        function sWeekly(job) {
+          const s = smap[job.id];
+          return Math.max(1, +(job.weekly != null ? job.weekly : (s && s.weekly)) || 1);
+        }
+        function sDayN(sec, sid, d) {
+          let n = 0;
+          const row = grid[sec] && grid[sec][d];
+          if (!row) return 0;
+          for (let i = 0; i < P; i++) if (row[i] && row[i].subjectId === sid) n++;
+          return n;
+        }
+        function sAvailDays(job) {
+          const t = tmap[job.teacherId];
+          return Math.max(1, days.filter(d => !isOff(t, d)).length);
+        }
+        function sFloor(job) { return Math.floor(sWeekly(job) / sAvailDays(job)); }
+        function sCeil(job) { return Math.max(1, Math.ceil(sWeekly(job) / sAvailDays(job))); }
+        function sRem(job) { return sWeekly(job) % sAvailDays(job); }
+        function sOverCapDays(job) {
+          const cap = sCeil(job), te = tmap[job.teacherId];
+          let n = 0;
+          days.forEach(d => { if (!isOff(te, d) && sDayN(job.sectionId, job.id, d) >= cap) n++; });
+          return n;
+        }
         function tWorkN(tid) {
           const te = tmap[tid];
           return Math.max(1, days.filter(d => !isOff(te, d)).length);
@@ -14107,6 +14132,12 @@ th{background:#145d9b;color:#fff;font-weight:bold}</style></head><body>
           }
           if (isSport(job) && yardBusy(d, p, grid) >= maxYard()) return false;
           if (!loose) {
+            const sdn = sDayN(job.sectionId, job.id, d);
+            const scap = sCeil(job);
+            const sfl = sFloor(job);
+            const srem = sRem(job);
+            if (sdn >= scap) return false;
+            if (sdn >= sfl && srem > 0 && sOverCapDays(job) >= srem) return false;
             const load = tDayN(job.teacherId, d);
             const cap = tCeil(job.teacherId);
             const fl = tFloor(job.teacherId);
@@ -14119,7 +14150,10 @@ th{background:#145d9b;color:#fff;font-weight:bold}</style></head><body>
         function holesBefore(sec, d, p) { let n = 0; for (let i = 0; i < p; i++)if (!grid[sec][d][i]) n++; return n; }
         function score(job, d, p) {
           const prev = p > 0 && grid[job.sectionId][d][p - 1];
-          const repeat = prev && prev.subjectId === job.id ? 10 : 0;
+          const next = p + 1 < P && grid[job.sectionId][d][p + 1];
+          const adjRepeat = ((prev && prev.subjectId === job.id) || (next && next.subjectId === job.id)) ? 150 : 0;
+          const sdn = sDayN(job.sectionId, job.id, d);
+          const subjBal = sdn * 500 + (sdn >= sCeil(job) ? 1000 : 0);
           let first = -1, last = -1, n = 0;
           for (let i = 0; i < P; i++)if (teacherBusy[busyKey(job.teacherId, d, i)]) { if (first < 0) first = i; last = i; n++; }
           const tg = (n >= 2) ? (last - first + 1 - n) : 0;
@@ -14131,7 +14165,7 @@ th{background:#145d9b;color:#fff;font-weight:bold}</style></head><body>
           if (tdn + 1 > cap) bal += 200;
           if (tdn >= fl && tOverCapDays(job.teacherId) >= tRem(job.teacherId) && tRem(job.teacherId) > 0) bal += 120;
           const yard = isSport(job) ? yardBusy(d, p, grid) * 30 : 0;
-          return repeat + tg + hole + bal + yard;
+          return subjBal + adjRepeat + tg + hole + bal + yard;
         }
         function tryPlace(job) {
           const cands = [];
@@ -14166,9 +14200,13 @@ th{background:#145d9b;color:#fff;font-weight:bold}</style></head><body>
           return false;
         }
         function tryAny(job) {
-          for (const d of days) { for (let p = 0; p < P; p++)if (can(job, d, p, false)) { put(job, d, p); return true; } }
-          for (const d of days) { for (let p = 0; p < P; p++)if (can(job, d, p, true)) { put(job, d, p); return true; } }
-          return false;
+          if (tryPlace(job)) return true;
+          const looseCands = [];
+          days.forEach(d => { for (let p = 0; p < P; p++) if (can(job, d, p, true)) looseCands.push({ d, p, s: score(job, d, p) }); });
+          if (!looseCands.length) return false;
+          looseCands.sort((a, b) => a.s - b.s);
+          put(job, looseCands[0].d, looseCands[0].p);
+          return true;
         }
         function tryKick(job) {
           const t = tmap[job.teacherId];
@@ -14225,6 +14263,30 @@ th{background:#145d9b;color:#fff;font-weight:bold}</style></head><body>
       }
 
       const tNeedAll = {}; baseJobs.forEach(j => tNeedAll[j.teacherId] = (tNeedAll[j.teacherId] || 0) + 1);
+      const smapAll = {}; (db.subjects || []).forEach(x => smapAll[x.id] = x);
+      function gridSpreadPenalty(grid) {
+        let pen = 0;
+        const numDays = Math.max(1, days.length);
+        Object.keys(grid || {}).forEach(sec => {
+          days.forEach(d => {
+            const row = grid[sec] && grid[sec][d];
+            if (!row) return;
+            const counts = {};
+            for (let p = 0; p < P; p++) {
+              const c = row[p];
+              if (!c) continue;
+              counts[c.subjectId] = (counts[c.subjectId] || 0) + 1;
+              if (p > 0 && row[p - 1] && row[p - 1].subjectId === c.subjectId) pen += 20;
+            }
+            Object.keys(counts).forEach(sid => {
+              const w = Math.max(1, +(smapAll[sid] && smapAll[sid].weekly) || 1);
+              const cap = Math.max(1, Math.ceil(w / numDays));
+              if (counts[sid] > cap) pen += (counts[sid] - cap) * 1000;
+            });
+          });
+        });
+        return pen;
+      }
       let best = null;
       const tries = 24;
       for (let i = 0; i < tries; i++) {
@@ -14234,8 +14296,9 @@ th{background:#145d9b;color:#fff;font-weight:bold}</style></head><body>
         rest.sort((a, b) => tNeedAll[b.teacherId] - tNeedAll[a.teacherId] || b.weekly - a.weekly);
         jobs = pe.concat(rest);
         const r = run(jobs);
-        if (!best || r.failed.length < best.failed.length) best = r;
-        if (!best.failed.length) break;
+        r.penalty = gridSpreadPenalty(r.grid);
+        if (!best || r.failed.length < best.failed.length || (r.failed.length === best.failed.length && r.penalty < best.penalty)) best = r;
+        if (!best.failed.length && best.penalty === 0) break;
       }
 
       db.grid = best.grid; save();
