@@ -11612,6 +11612,7 @@
       const tCount = (db && db.teachers) ? db.teachers.length : 0;
       const cCount = (db && db.classes) ? db.classes.length : 0;
       const sCount = (db && db.subjects) ? db.subjects.length : 0;
+      try { localStorage.setItem("tt_pending_sync_" + acc, String(_editTs || Date.now())); } catch (e) { }
       fetch("https://schol-table-bot.iq-school-timetable.workers.dev/api/sync", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -11629,11 +11630,16 @@
           version: APP_VERSION
         })
       }).then(function (r) { return r.json(); }).then(function (res) {
+        if (res && res.ok) {
+          try { localStorage.removeItem("tt_pending_sync_" + acc); } catch (e) { }
+        }
         if (res && res.ts) _ownTsApplied = Math.max(_ownTsApplied, res.ts | 0);
         if (showToast && res && res.ok) {
           okNote("تمت المزامنة مع بوت التيليجرام بنجاح ☁️");
         }
-      }).catch(function () { });
+      }).catch(function () {
+        try { localStorage.setItem("tt_pending_sync_" + acc, String(_editTs || Date.now())); } catch (e) { }
+      });
     }
     function persistCloud(s) {
       if (typeof isViewOnly === "function" && isViewOnly()) return;
@@ -13153,41 +13159,6 @@ td{background:#ffffff;color:#163858;font-size:10pt}
 <thead><tr><th>الشعبة</th><th>الدروس الأسبوعية</th><th>سعة الدوام</th><th>حالة النصاب</th><th>المعلمون ودروسهم</th><th>المواد وتوزيعها</th></tr></thead>
 <tbody>${rowsHtml}</tbody>
 </table>
-
-  <script>
-    function showPrivacyPolicyModal() {
-      var msg = "سياسة الخصوصية — تطبيق بوابة مدرستي\n\n"
-        + "• البيانات المستخدمة: رقم الهاتف أو البريد الإلكتروني للمصادقة، والبيانات المدرسية المدخلة من الإدارة.\n"
-        + "• لا يتم بيع أو مشاركة بياناتك مع أي أطراف إعلانية.\n"
-        + "• الإشعارات اختيارية وتُستخدم فقط لتنبيه المعلمين بمواعيد الدروس.\n"
-        + "• يمكنك حذف حسابك وبياناتك بالكامل من الإعدادات في أي وقت.\n\n"
-        + "الرابط الرسمي: https://bmdiq.vercel.app/privacy.html";
-      if (typeof note === "function") note(msg);
-      else alert(msg);
-    }
-
-    (function initNativeCapacitorBridge() {
-      try {
-        var cap = window.Capacitor;
-        if (!cap || !cap.Plugins) return;
-        if (cap.Plugins.StatusBar) {
-          cap.Plugins.StatusBar.setBackgroundColor({ color: '#145d9b' }).catch(function () {});
-        }
-        if (cap.Plugins.SplashScreen) {
-          window.addEventListener('load', function () {
-            setTimeout(function () {
-              cap.Plugins.SplashScreen.hide().catch(function () {});
-            }, 400);
-          });
-        }
-        if (cap.Plugins.App) {
-          cap.Plugins.App.addListener('backButton', function (ev) {
-            if (typeof showTab === 'function') showTab('home');
-          });
-        }
-      } catch (e) {}
-    })();
-  </script>
 </body></html>`;
       downloadBlob("ملخص_الشعب_" + (school.replace(/\s+/g, "_")) + ".xls", "application/vnd.ms-excel", html);
       okNote("تم تصدير ملخص الشعب إلى ملف Excel بنجاح");
@@ -25440,7 +25411,7 @@ ${mgr ? `<br><table cellpadding="0" cellspacing="0"><tr><td colspan="18" style="
     const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 
-    if ('serviceWorker' in navigator) {
+    if ('serviceWorker' in navigator && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('/service-worker.js', { scope: '/' })
           .then(reg => {
@@ -25568,6 +25539,41 @@ ${mgr ? `<br><table cellpadding="0" cellspacing="0"><tr><td colspan="18" style="
         }
       }, 1500);
     });
+  </script>
+
+  <script>
+    function showPrivacyPolicyModal() {
+      var msg = "سياسة الخصوصية — تطبيق بوابة مدرستي\n\n"
+        + "• البيانات المستخدمة: رقم الهاتف أو البريد الإلكتروني للمصادقة، والبيانات المدرسية المدخلة من الإدارة.\n"
+        + "• لا يتم بيع أو مشاركة بياناتك مع أي أطراف إعلانية.\n"
+        + "• الإشعارات اختيارية وتُستخدم فقط لتنبيه المعلمين بمواعيد الدروس.\n"
+        + "• يمكنك حذف حسابك وبياناتك بالكامل من الإعدادات في أي وقت.\n\n"
+        + "الرابط الرسمي: https://bmdiq.vercel.app/privacy.html";
+      if (typeof note === "function") note(msg);
+      else alert(msg);
+    }
+
+    (function initNativeCapacitorBridge() {
+      try {
+        var cap = window.Capacitor;
+        if (!cap || !cap.Plugins) return;
+        if (cap.Plugins.StatusBar) {
+          cap.Plugins.StatusBar.setBackgroundColor({ color: '#145d9b' }).catch(function () {});
+        }
+        if (cap.Plugins.SplashScreen) {
+          window.addEventListener('load', function () {
+            setTimeout(function () {
+              cap.Plugins.SplashScreen.hide().catch(function () {});
+            }, 400);
+          });
+        }
+        if (cap.Plugins.App) {
+          cap.Plugins.App.addListener('backButton', function (ev) {
+            if (typeof showTab === 'function') showTab('home');
+          });
+        }
+      } catch (e) {}
+    })();
   </script>
 </body>
 </html>

@@ -1,8 +1,8 @@
-const CACHE_NAME = 'madrasati-cache-v33';
+const CACHE_NAME = 'madrasati-cache-v34';
 const urlsToCache = [
   '/',
-  '/app',
   '/manifest.json',
+  '/privacy.html',
   '/logo.png',
   '/icon.png'
 ];
