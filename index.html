@@ -14120,6 +14120,7 @@ th{background:#145d9b;color:#fff;font-weight:bold}</style></head><body>
           return n;
         }
         function can(job, d, p, loose) {
+          const lvl = loose === true ? 1 : (loose || 0);
           const t = tmap[job.teacherId];
           if (!job.sectionId || !grid[job.sectionId] || !grid[job.sectionId][d]) return false;
           if (isOff(t, d)) return false;
@@ -14131,13 +14132,16 @@ th{background:#145d9b;color:#fff;font-weight:bold}</style></head><body>
             if (teacherBusy[busyKey(job.assistId, d, p)]) return false;
           }
           if (isSport(job) && yardBusy(d, p, grid) >= maxYard()) return false;
-          if (!loose) {
+          if (lvl < 2) {
             const sdn = sDayN(job.sectionId, job.id, d);
             const scap = sCeil(job);
-            const sfl = sFloor(job);
-            const srem = sRem(job);
             if (sdn >= scap) return false;
-            if (sdn >= sfl && srem > 0 && sOverCapDays(job) >= srem) return false;
+            if (lvl === 0) {
+              const sfl = sFloor(job), srem = sRem(job);
+              if (sdn >= sfl && srem > 0 && sOverCapDays(job) >= srem) return false;
+            }
+          }
+          if (lvl === 0) {
             const load = tDayN(job.teacherId, d);
             const cap = tCeil(job.teacherId);
             const fl = tFloor(job.teacherId);
@@ -14201,21 +14205,27 @@ th{background:#145d9b;color:#fff;font-weight:bold}</style></head><body>
         }
         function tryAny(job) {
           if (tryPlace(job)) return true;
-          const looseCands = [];
-          days.forEach(d => { for (let p = 0; p < P; p++) if (can(job, d, p, true)) looseCands.push({ d, p, s: score(job, d, p) }); });
-          if (!looseCands.length) return false;
-          looseCands.sort((a, b) => a.s - b.s);
-          put(job, looseCands[0].d, looseCands[0].p);
-          return true;
+          for (const lvl of [1, 2]) {
+            const looseCands = [];
+            days.forEach(d => { for (let p = 0; p < P; p++) if (can(job, d, p, lvl)) looseCands.push({ d, p, s: score(job, d, p) }); });
+            if (looseCands.length) {
+              looseCands.sort((a, b) => a.s - b.s);
+              put(job, looseCands[0].d, looseCands[0].p);
+              return true;
+            }
+          }
+          return false;
         }
         function tryKick(job) {
           const t = tmap[job.teacherId];
           for (const d of days) {
             if (isOff(t, d)) continue;
             if (!grid[job.sectionId] || !grid[job.sectionId][d]) continue;
+            if (sDayN(job.sectionId, job.id, d) >= sCeil(job)) continue;
             for (let p = 0; p < P; p++) {
               if (grid[job.sectionId][d][p]) continue;
               if (!teacherBusy[busyKey(job.teacherId, d, p)]) continue;
+              if (isSport(job) && yardBusy(d, p, grid) >= maxYard()) continue;
               for (const sec of db.sections) {
                 if (sec.id === job.sectionId) continue;
                 const c = grid[sec.id] && grid[sec.id][d] && grid[sec.id][d][p];
@@ -14223,7 +14233,7 @@ th{background:#145d9b;color:#fff;font-weight:bold}</style></head><body>
                 grid[sec.id][d][p] = null; delete teacherBusy[busyKey(c.teacherId, d, p)];
                 put(job, d, p);
                 const v = { id: c.subjectId, teacherId: c.teacherId, name: c.name, sectionId: sec.id };
-                if (tryPlace(v) || tryAny(v) || tryDisplace(v)) return true;
+                if (tryPlace(v) || tryDisplace(v) || tryAny(v)) return true;
                 grid[job.sectionId][d][p] = null; delete teacherBusy[busyKey(job.teacherId, d, p)];
                 put(v, d, p);
               }
@@ -14250,7 +14260,7 @@ th{background:#145d9b;color:#fff;font-weight:bold}</style></head><body>
         }
         function mop() {
           failed.slice().forEach(job => {
-            if (tryPlace(job) || tryAny(job) || tryDisplace(job) || trySwapTeacher(job) || tryKick(job)) {
+            if (tryPlace(job) || tryDisplace(job) || trySwapTeacher(job) || tryKick(job) || tryAny(job)) {
               placed.push(job); const i = failed.indexOf(job); if (i >= 0) failed.splice(i, 1);
             }
           });
