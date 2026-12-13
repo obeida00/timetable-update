@@ -25951,6 +25951,37 @@ ${mgr ? `<br><table cellpadding="0" cellspacing="0"><tr><td colspan="18" style="
             }
           });
         }
+        if (cap.Plugins.CapacitorUpdater) {
+          var Updater = cap.Plugins.CapacitorUpdater;
+          Updater.notifyAppReady().catch(function () {});
+          if (cap.isNativePlatform && cap.isNativePlatform()) {
+            setTimeout(function () {
+              fetch('https://raw.githubusercontent.com/obeida00/timetable-update/main/update.json?t=' + Date.now(), { cache: 'no-store' })
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (info) {
+                  if (!info || !info.version) return;
+                  var remoteV = String(info.version).trim();
+                  var localV = (typeof APP_VERSION !== 'undefined') ? String(APP_VERSION).trim() : '0';
+                  var pa = remoteV.split('.').map(Number), pb = localV.split('.').map(Number);
+                  var isNewer = false;
+                  for (var i = 0; i < Math.max(pa.length, pb.length); i++) {
+                    var a = pa[i] || 0, b = pb[i] || 0;
+                    if (a > b) { isNewer = true; break; }
+                    if (a < b) break;
+                  }
+                  if (!isNewer) return;
+                  var zipUrl = info.mobileBundle || 'https://raw.githubusercontent.com/obeida00/timetable-update/main/mobile_bundle.zip';
+                  return Updater.download({ url: zipUrl, version: remoteV }).then(function (bundle) {
+                    if (bundle && bundle.id) {
+                      if (typeof okNote === 'function') okNote('تم تحميل التحديث ' + remoteV + '، جاري التطبيق…');
+                      setTimeout(function () { Updater.set(bundle).catch(function () {}); }, 700);
+                    }
+                  });
+                })
+                .catch(function () {});
+            }, 2500);
+          }
+        }
       } catch (e) {}
     })();
   </script>
