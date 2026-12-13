@@ -8355,9 +8355,13 @@
             <li>انسخ الرسالة وأرسلها للمطور مع صورة التحويل</li>
             <li>بعد التأكد من المبلغ يُفعَّل اشتراكك</li>
           </ol>
-          <button class="btn g" type="button" onclick="copySubRequestMsg()" style="width:100%;margin:0 0 8px">نسخ رسالة الاشتراك للمطور</button>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px">
+            <button class="btn g" type="button" onclick="sendSubRequestWa()" style="width:100%;margin:0;background:#16a34a;border-color:#16a34a">💬 إرسال عبر واتساب</button>
+            <button class="btn g" type="button" onclick="copySubRequestMsg()" style="width:100%;margin:0">📋 نسخ الرسالة</button>
+          </div>
+          <button class="btn w" type="button" onclick="refreshSubStatusFromCloud()" style="width:100%;margin:0 0 8px">🔄 تحقق من التفعيل الآن</button>
           <button type="button" class="btn g" id="selfActivateBtn" hidden onclick="selfActivatePlan()" style="width:100%;margin:0 0 8px">دفعت — تفعيل اشتراكي</button>
-          <button type="button" class="btn g" id="devActivateBtn" hidden onclick="activatePlanInApp()" style="width:100%;margin:0 0 8px">تفعيل باقة لزبون (المطور)</button>
+          <button type="button" class="btn g" id="devActivateBtn" hidden onclick="activatePlanInApp()" style="width:100%;margin:0 0 8px;background:#0284c7;border-color:#0284c7">⚡ تفعيل باقة لزبون (المطور)</button>
           <input id="accIn" type="hidden">
           <input id="licIn" type="hidden">
           <button type="button" class="sub-toggle" id="subToggle" hidden></button>
@@ -18079,6 +18083,51 @@ ${mgr ? `<br><table cellpadding="0" cellspacing="0"><tr><td colspan="18" style="
       if (!t) { if ($("licMsg")) $("licMsg").textContent = "أدخل رقم حسابك أولاً"; return; }
       if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { okNote("تم نسخ رقم الحساب"); }).catch(function () { });
     }
+    function buildSubRequestText() {
+      var months = window._subPlan || 12;
+      var p = (typeof SUB_PLANS !== "undefined") ? SUB_PLANS.filter(function (x) { return x.id === months; })[0] : null;
+      var plan = p ? (p.name + " — " + p.price.toLocaleString("en-US") + " د.ع") : (months + " شهر");
+      var acc = String(window._acc || "").trim();
+      var school = "";
+      var uname = "";
+      try { school = String((typeof db !== "undefined" && db && db.settings && db.settings.schoolName) || ($("schoolName") && $("schoolName").value) || "").trim(); } catch (e) { }
+      try { uname = String((typeof db !== "undefined" && db && db.settings && db.settings.userName) || localStorage.getItem("tt_user_name_" + acc) || "").trim(); } catch (e2) { }
+      return { acc: acc, msg: "طلب تفعيل اشتراك\n\nالباقة: " + plan + "\nرقم الهاتف: " + acc + "\nاسم المستخدم: " + (uname || "—") + "\nاسم المدرسة: " + (school || "—") };
+    }
+    function sendSubRequestWa() {
+      var info = buildSubRequestText();
+      if (!info.acc) { okNote("سجّل دخول أولاً"); return; }
+      var url = "https://wa.me/9647813332882?text=" + encodeURIComponent(info.msg);
+      try { window.open(url, "_blank"); } catch (e) { location.href = url; }
+    }
+    function refreshSubStatusFromCloud() {
+      var acc = String(window._acc || "").trim();
+      if (!acc) { okNote("سجّل دخول أولاً"); return; }
+      if ($("licMsg")) $("licMsg").textContent = "جاري التحقق من السحابة...";
+      fetch("https://schol-table-bot.iq-school-timetable.workers.dev/api/get_school_info?acc=" + encodeURIComponent(acc) + "&t=" + Date.now())
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (d && d.ok && d.paid && d.until) {
+            var a = loadAuth();
+            if (!a.users) a.users = {};
+            var n = normAcc(acc);
+            if (!a.users[n]) a.users[n] = { first: ymd(new Date()) };
+            a.users[n].code = "CLOUD-ACTIVE";
+            a.users[n].paidUntil = d.until;
+            a.users[n].cloudUntil = d.until;
+            saveAuth(a);
+            try { checkLicenseGate(); } catch (eG) { }
+            try { openSubInfoOrPayment(); } catch (eO) { }
+            okNote("✅ تم تحديث حالة الاشتراك — مفعّل حتى " + d.until);
+          } else {
+            if ($("licMsg")) $("licMsg").textContent = "لم يتم تفعيل الاشتراك بعد. إذا أرسلت الحوالة، انتظر تأكيد المطور ثم أعد المحاولة.";
+            note("الاشتراك غير مفعّل بعد على السحابة");
+          }
+        })
+        .catch(function () {
+          if ($("licMsg")) $("licMsg").textContent = "تعذر الاتصال بالسحابة";
+        });
+    }
     function copySubRequestMsg() {
       var months = window._subPlan || 12;
       var p = (typeof SUB_PLANS !== "undefined") ? SUB_PLANS.filter(function (x) { return x.id === months; })[0] : null;
@@ -18804,38 +18853,86 @@ ${mgr ? `<br><table cellpadding="0" cellspacing="0"><tr><td colspan="18" style="
     }
     function activatePlanInApp() {
       if (!isDevSubAcc()) { note("تفعيل الباقة من التطبيق للمطور فقط"); return; }
-      var months = window._subPlan || 12;
-      var acc = (($("accIn") && $("accIn").value) || window._acc || "").replace(/\D/g, "");
-      if (!acc || acc.length < 8) { if ($("licMsg")) $("licMsg").textContent = "أدخل رقم الحساب"; return; }
-      var p = SUB_PLANS.filter(function (x) { return x.id === months; })[0];
-      var label = p ? (p.name + " — " + p.price.toLocaleString("en-US") + " د.ع") : (months + " شهر");
-      if (!confirm("تفعيل باقة «" + label + "» على الحساب " + acc + "؟")) return;
-      if ($("licMsg")) $("licMsg").textContent = "جاري التفعيل...";
-      fetch("https://schol-table-bot.iq-school-timetable.workers.dev/api/dev/activate_plan", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ dev_acc: window._acc, target_acc: acc, months: months, tok: sessTok(window._acc) })
-      }).then(function (r) { return r.json(); }).then(function (d) {
-        if (!d || !d.ok) {
-          if ($("licMsg")) $("licMsg").textContent = (d && d.message) || "فشل التفعيل";
+      var oldPop = document.getElementById("devSubActivatePop");
+      if (oldPop) oldPop.remove();
+
+      var curMonths = window._subPlan || 12;
+      var plansHtml = (typeof SUB_PLANS !== "undefined" ? SUB_PLANS : [
+        { id: 1, name: "شهر واحد", price: 25000 },
+        { id: 3, name: "3 أشهر", price: 65000 },
+        { id: 6, name: "6 أشهر", price: 100000 },
+        { id: 12, name: "سنة كاملة", price: 150000 }
+      ]).map(function (pl) {
+        return '<option value="' + pl.id + '"' + (pl.id === curMonths ? ' selected' : '') + '>' + pl.name + ' — ' + pl.price.toLocaleString("en-US") + ' د.ع</option>';
+      }).join("");
+
+      var pop = document.createElement("div");
+      pop.id = "devSubActivatePop";
+      pop.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,0.55);z-index:999999;display:flex;align-items:center;justify-content:center;padding:16px;font-family:inherit";
+      pop.onclick = function (e) { if (e.target === pop) pop.remove(); };
+      pop.innerHTML = '<div style="background:#fff;border-radius:18px;max-width:430px;width:100%;padding:20px;direction:rtl;box-shadow:0 20px 45px rgba(15,23,42,0.25)">'
+        + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">'
+        + '<strong style="font-size:1.05rem;color:#0f2b48">⚡ تفعيل اشتراك زبون (بدون تليجرام)</strong>'
+        + '<button type="button" onclick="document.getElementById(\'devSubActivatePop\').remove()" style="border:0;background:#f1f5f9;border-radius:8px;width:30px;height:30px;cursor:pointer;font-weight:900">✕</button>'
+        + '</div>'
+        + '<label style="display:block;font-size:.82rem;font-weight:800;color:#145d9b;margin-bottom:4px">رقم هاتف الزبون (أو الصق رسالة الواتساب كاملة):</label>'
+        + '<input id="devTargetAccIn" type="text" placeholder="مثال: 07812345678" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:.95rem;margin-bottom:12px;direction:ltr;text-align:right">'
+        + '<label style="display:block;font-size:.82rem;font-weight:800;color:#145d9b;margin-bottom:4px">مدة الباقة:</label>'
+        + '<select id="devTargetMonthsIn" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:.92rem;font-weight:700;margin-bottom:14px">' + plansHtml + '</select>'
+        + '<div id="devActStatusMsg" style="font-size:.84rem;font-weight:700;color:#0369a1;margin-bottom:10px;min-height:20px"></div>'
+        + '<div style="display:flex;gap:8px">'
+        + '<button type="button" id="devDoActBtn" style="flex:1;background:#16a34a;color:#fff;border:0;border-radius:10px;padding:11px;font-weight:800;cursor:pointer;font-size:.92rem">✅ تفعيل الحساب الآن</button>'
+        + '<button type="button" onclick="document.getElementById(\'devSubActivatePop\').remove()" style="background:#f1f5f9;color:#334155;border:0;border-radius:10px;padding:11px 16px;font-weight:800;cursor:pointer">إلغاء</button>'
+        + '</div></div>';
+      document.body.appendChild(pop);
+
+      var inp = document.getElementById("devTargetAccIn");
+      if (inp) inp.focus();
+      document.getElementById("devDoActBtn").onclick = function () {
+        var rawTxt = String((inp && inp.value) || "").trim();
+        // Extract Iraqi/phone digits even if full WhatsApp message is pasted
+        var mPhone = rawTxt.match(/(?:\+?964|00964|0)?7\d{9}/);
+        var acc = mPhone ? normAcc(mPhone[0]) : normAcc(rawTxt);
+        if (!acc || acc.length < 8) {
+          document.getElementById("devActStatusMsg").textContent = "⚠️ أدخل رقم هاتف صحيح للزبون";
           return;
         }
-        var a = loadAuth();
-        if (!a.users) a.users = {};
-        var n = normAcc(d.acc || acc);
-        if (!a.users[n]) a.users[n] = { first: ymd(new Date()) };
-        a.users[n].code = d.code || "";
-        a.users[n].paidUntil = d.until;
-        a.users[n].cloudUntil = d.until;
-        saveAuth(a);
-        if ($("licIn") && d.code) $("licIn").value = d.code;
-        okNote("تم تفعيل " + label + " حتى " + d.until);
-        if ($("licMsg")) $("licMsg").textContent = "مفعّل حتى " + d.until + " — باقي " + (d.days || 0) + " يوم";
-        try { checkLicenseGate(); } catch (eG) { }
-        try { openSubInfoOrPayment(); } catch (eO) { }
-      }).catch(function () {
-        if ($("licMsg")) $("licMsg").textContent = "تعذّر الاتصال";
-      });
+        var months = parseInt(document.getElementById("devTargetMonthsIn").value, 10) || 12;
+        var msgEl = document.getElementById("devActStatusMsg");
+        var btnEl = document.getElementById("devDoActBtn");
+        msgEl.textContent = "⏳ جاري تفعيل الحساب " + acc + "...";
+        btnEl.disabled = true;
+        fetch("https://schol-table-bot.iq-school-timetable.workers.dev/api/dev/activate_plan", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ dev_acc: window._acc, target_acc: acc, months: months, tok: sessTok(window._acc) })
+        }).then(function (r) { return r.json(); }).then(function (d) {
+          btnEl.disabled = false;
+          if (!d || !d.ok) {
+            msgEl.style.color = "#dc2626";
+            msgEl.textContent = "❌ " + ((d && d.message) || "فشل التفعيل");
+            return;
+          }
+          msgEl.style.color = "#16a34a";
+          msgEl.textContent = "✅ تم تفعيل " + acc + " بنجاح حتى " + d.until;
+          if (sameLoginAcc(acc, window._acc)) {
+            var a = loadAuth();
+            if (!a.users) a.users = {};
+            var n = normAcc(d.acc || acc);
+            if (!a.users[n]) a.users[n] = { first: ymd(new Date()) };
+            a.users[n].code = d.code || "";
+            a.users[n].paidUntil = d.until;
+            a.users[n].cloudUntil = d.until;
+            saveAuth(a);
+            try { checkLicenseGate(); } catch (eG) { }
+          }
+          okNote("✅ تم تفعيل اشتراك " + acc + " حتى " + d.until);
+        }).catch(function () {
+          btnEl.disabled = false;
+          msgEl.style.color = "#dc2626";
+          msgEl.textContent = "❌ تعذّر الاتصال بالسيرفر";
+        });
+      };
     }
     function activateLic() {
       const api = window.pywebview && window.pywebview.api;
