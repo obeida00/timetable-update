@@ -11006,9 +11006,7 @@
           const parts = gLinked.split("|");
           if (parts[1] && parts[1].trim()) return parts[1].trim();
         }
-        // 4. Check cookie
-        const match = document.cookie.match(/(?:^|; )tt_acc=([^;]*)/);
-        if (match && match[1]) return decodeURIComponent(match[1]).trim();
+
       } catch (e) { }
       return "";
     };
@@ -11017,7 +11015,7 @@
       try {
         localStorage.removeItem("tt_logged_out");
         localStorage.setItem("tt_persistent_account", acc);
-        document.cookie = "tt_acc=" + encodeURIComponent(acc) + ";path=/;max-age=315360000;SameSite=Lax";
+
       } catch (e) { }
     };
     window.clearPersistentAccount = function () {
@@ -11025,7 +11023,7 @@
         localStorage.setItem("tt_logged_out", "1");
         localStorage.removeItem("tt_persistent_account");
         localStorage.removeItem("tt_google_linked_email");
-        document.cookie = "tt_acc=;path=/;max-age=0;SameSite=Lax";
+
       } catch (e) { }
     };
     window._acc = (function () {
@@ -13155,6 +13153,41 @@ td{background:#ffffff;color:#163858;font-size:10pt}
 <thead><tr><th>الشعبة</th><th>الدروس الأسبوعية</th><th>سعة الدوام</th><th>حالة النصاب</th><th>المعلمون ودروسهم</th><th>المواد وتوزيعها</th></tr></thead>
 <tbody>${rowsHtml}</tbody>
 </table>
+
+  <script>
+    function showPrivacyPolicyModal() {
+      var msg = "سياسة الخصوصية — تطبيق بوابة مدرستي\n\n"
+        + "• البيانات المستخدمة: رقم الهاتف أو البريد الإلكتروني للمصادقة، والبيانات المدرسية المدخلة من الإدارة.\n"
+        + "• لا يتم بيع أو مشاركة بياناتك مع أي أطراف إعلانية.\n"
+        + "• الإشعارات اختيارية وتُستخدم فقط لتنبيه المعلمين بمواعيد الدروس.\n"
+        + "• يمكنك حذف حسابك وبياناتك بالكامل من الإعدادات في أي وقت.\n\n"
+        + "الرابط الرسمي: https://bmdiq.vercel.app/privacy.html";
+      if (typeof note === "function") note(msg);
+      else alert(msg);
+    }
+
+    (function initNativeCapacitorBridge() {
+      try {
+        var cap = window.Capacitor;
+        if (!cap || !cap.Plugins) return;
+        if (cap.Plugins.StatusBar) {
+          cap.Plugins.StatusBar.setBackgroundColor({ color: '#145d9b' }).catch(function () {});
+        }
+        if (cap.Plugins.SplashScreen) {
+          window.addEventListener('load', function () {
+            setTimeout(function () {
+              cap.Plugins.SplashScreen.hide().catch(function () {});
+            }, 400);
+          });
+        }
+        if (cap.Plugins.App) {
+          cap.Plugins.App.addListener('backButton', function (ev) {
+            if (typeof showTab === 'function') showTab('home');
+          });
+        }
+      } catch (e) {}
+    })();
+  </script>
 </body></html>`;
       downloadBlob("ملخص_الشعب_" + (school.replace(/\s+/g, "_")) + ".xls", "application/vnd.ms-excel", html);
       okNote("تم تصدير ملخص الشعب إلى ملف Excel بنجاح");
@@ -19345,9 +19378,15 @@ ${mgr ? `<br><table cellpadding="0" cellspacing="0"><tr><td colspan="18" style="
     async function processImage() {
       if (selectedImages.length === 0) return;
 
-      if (!GEMINI_API_KEY || GEMINI_API_KEY === 'PUT_YOUR_API_KEY_HERE') {
+      if (!GEMINI_API_KEY) {
         alert("يرجى وضع مفتاح API الخاص بـ Gemini داخل الكود أولاً لكي تعمل الميزة.");
         return;
+      }
+
+      if (!localStorage.getItem('ai_consent_accepted')) {
+        const okAi = confirm('موافقة معالجة البيانات (Privacy Consent):\nسيتم إرسال الصورة المختارة إلى خدمة Google Gemini AI لاستخراج بيانات الجدول الدراسي فقط. هل توافق على المتابعة؟');
+        if (!okAi) return;
+        try { localStorage.setItem('ai_consent_accepted', '1'); } catch (e) {}
       }
 
       $('processBtn').disabled = true;
