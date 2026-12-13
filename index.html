@@ -4488,14 +4488,26 @@
         width: 40px !important;
         height: 40px !important;
       }
+      .emis-grid-card {
+        border: 1.5px solid #cbd5e1 !important;
+      }
+      .emis-grid-card:active {
+        transform: scale(0.97) !important;
+        background: #f0f9ff !important;
+        border-color: #2487d0 !important;
+      }
       .emis-grid-card-title {
-        font-size: 0.88rem !important;
+        font-size: 0.82rem !important;
         font-weight: 800 !important;
         background: transparent !important;
         border-top: none !important;
         padding: 0 !important;
-        color: #1e3a8a !important;
+        color: #0f2b48 !important;
         text-align: right !important;
+        white-space: normal !important;
+        overflow: visible !important;
+        text-overflow: clip !important;
+        line-height: 1.32 !important;
       }
       /* تسريع الاستجابة اللمسية على الهواتف (iOS & Android) */
       * {
@@ -6750,6 +6762,10 @@
 
 
         <!-- 4 Metrics Stats Strip matching Screenshot -->
+        <div class="emis-sec-head" style="display:flex;align-items:center;justify-content:space-between;margin:2px 2px 6px;padding:0 4px">
+          <span style="font-size:0.86rem;font-weight:900;color:#0f2b48;display:flex;align-items:center;gap:6px">📊 ملخص المدرسة السريع</span>
+          <span style="font-size:0.74rem;font-weight:700;color:#64748b">اضغط على أي بطاقة للانتقال المباشر</span>
+        </div>
         <div class="emis-stats-strip">
           <!-- 1. عدد الطلاب -->
           <div class="emis-stat-card" data-home-perm="students" onclick="showTab('students')" title="عرض سجل الطلاب">
@@ -6819,6 +6835,10 @@
         </div>
 
         <!-- Main Grid Cards Matching Screenshot Design and Order -->
+        <div class="emis-sec-head" style="display:flex;align-items:center;justify-content:space-between;margin:14px 2px 8px;padding:8px 6px 0;border-top:1.5px solid #e2e8f0">
+          <span style="font-size:0.9rem;font-weight:900;color:#0f2b48;display:flex;align-items:center;gap:6px">🗂️ الأقسام الرئيسية للنظام</span>
+          <span style="font-size:0.74rem;font-weight:700;color:#2487d0">تحكم مباشر وسهل</span>
+        </div>
         <div class="emis-home-grid">
 
           <!-- 1. الطلاب -->
@@ -17271,7 +17291,26 @@ ${mgr ? `<br><table cellpadding="0" cellspacing="0"><tr><td colspan="18" style="
     }
 
     function checkCloudLogin(acc, pw, fallbackLocal) {
-      loginMsg('جاري التحقق من الحساب...');
+      var fastOpened = false;
+      try {
+        var authCache = loadAuth();
+        var uCache = authCache && authCache.users && authCache.users[acc];
+        var cachedDbRaw = localStorage.getItem(KEY + "_" + acc) || "";
+        if (uCache && uCache.pw && uCache.pw === pwHash(acc, pw) && cachedDbRaw && dbScore(parseDb(cachedDbRaw)) > 0) {
+          fastOpened = true;
+          onCloudLoginSuccess(acc, pw, {
+            ok: true,
+            account: acc,
+            paid: !!(uCache.paidUntil && new Date(uCache.paidUntil) > new Date()),
+            until: uCache.paidUntil || "",
+            user_name: uCache.name || "",
+            data: cachedDbRaw,
+            _fastBoot: true
+          });
+        }
+      } catch (eFast) { }
+
+      if (!fastOpened) loginMsg('جاري التحقق من الحساب...');
       fetch('https://schol-table-bot.iq-school-timetable.workers.dev/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -17279,8 +17318,29 @@ ${mgr ? `<br><table cellpadding="0" cellspacing="0"><tr><td colspan="18" style="
       }).then(function (res) { return res.json(); })
         .then(function (cloudRes) {
           if (cloudRes && cloudRes.ok) {
+            if (fastOpened) {
+              try {
+                if (cloudRes.bind_token) {
+                  localStorage.setItem("tt_bind_tok_" + acc, cloudRes.bind_token);
+                  localStorage.setItem("tt_sess_tok_" + normAcc(acc), cloudRes.bind_token);
+                }
+                var cloudTxt = cloudRes.data || cloudRes.shared_data || "";
+                if (cloudTxt && dbScore(parseDb(cloudTxt)) > dbScore(db)) {
+                  mergeDisk(cloudTxt);
+                }
+              } catch (eSync) { }
+              return;
+            }
             onCloudLoginSuccess(acc, pw, cloudRes);
-          } else if (cloudRes && (cloudRes.reason === 'not_google_linked' || cloudRes.reason === 'nouser' || cloudRes.reason === 'no_pin')) {
+            return;
+          }
+          if (fastOpened) {
+            try {
+              var lb = document.getElementById("loginBox");
+              if (lb) { lb.hidden = false; lb.style.display = ""; }
+            } catch (eLb) { }
+          }
+          if (cloudRes && (cloudRes.reason === 'not_google_linked' || cloudRes.reason === 'nouser' || cloudRes.reason === 'no_pin')) {
             loginMsg(cloudRes.message || 'هذا الرقم غير مسجل. أنشئ حساب مدير أو اطلب من المدير إضافتك كمعاون.');
           } else if (cloudRes && cloudRes.reason === 'pass') {
             loginMsg('رمز الدخول غير صحيح');
@@ -17450,15 +17510,20 @@ ${mgr ? `<br><table cellpadding="0" cellspacing="0"><tr><td colspan="18" style="
         }
       } catch (eOwn) { }
 
-      try {
-        if (typeof renderSettings === "function") renderSettings();
-        if (typeof updateGoogleLinkUI === "function") updateGoogleLinkUI();
-      } catch (e) { }
-      // إذا كان الحساب منضماً لمدرسة ولديه بيانات مشتركة
-      const activeData = cloudRes.data || cloudRes.shared_data || "";
-      okBeep();
-      okNote("✅ تم تسجيل الدخول بنجاح!");
+      var cachedFallback = "";
+      try { cachedFallback = localStorage.getItem(KEY + "_" + normAcc(acc)) || ""; } catch (eCfb) { }
+      const activeData = cloudRes.data || cloudRes.shared_data || cachedFallback || "";
+      if (!(cloudRes && cloudRes._fastBoot)) {
+        okBeep();
+        okNote("✅ تم تسجيل الدخول بنجاح!");
+      }
       afterAccount({ ok: true, account: acc, data: activeData });
+      setTimeout(function () {
+        try {
+          if (typeof renderSettings === "function") renderSettings();
+          if (typeof updateGoogleLinkUI === "function") updateGoogleLinkUI();
+        } catch (e) { }
+      }, 60);
       if (cloudRes.shared_data && (!cloudRes.data || dbScore(parseDb(cloudRes.data)) <= 0)) {
         try { mergeDisk(cloudRes.shared_data); } catch (e) { }
       }
