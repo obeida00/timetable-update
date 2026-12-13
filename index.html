@@ -14798,9 +14798,7 @@ th{background:#145d9b;color:#fff;font-weight:bold}</style></head><body>
       return p[0] || "";
     }
     function shortSubj(n) {
-      const s = String(n || "").trim();
-      if (s.length <= 7) return s;
-      return s.slice(0, 6);
+      return String(n || "").trim();
     }
     function teacherBusyAt(tid, d, p, exceptSec) {
       if (!tid) return "";
