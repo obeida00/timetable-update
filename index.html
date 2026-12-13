@@ -5127,12 +5127,11 @@
         background: #ffffff;
         border: 1px solid #e2e8f0;
         border-radius: 16px;
-        padding: 18px 20px;
-        margin-bottom: 14px;
-        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+        padding: 16px 18px;
+        box-shadow: 0 1px 4px rgba(100, 116, 139, 0.04);
         display: flex;
         flex-direction: column;
-        gap: 14px;
+        gap: 10px;
       }
 
       .settings-card-header {
@@ -5140,7 +5139,7 @@
         align-items: center;
         justify-content: space-between;
         border-bottom: 1px solid #f1f5f9;
-        padding-bottom: 10px;
+        padding-bottom: 8px;
         margin-bottom: 2px;
       }
 
@@ -5149,95 +5148,31 @@
         align-items: center;
         gap: 8px;
         font-weight: 800;
-        font-size: 0.96rem;
+        font-size: 0.92rem;
         color: #163858;
       }
 
       .settings-card-header .sec-badge {
         font-size: 0.74rem;
         font-weight: 800;
-        padding: 4px 12px;
+        padding: 3px 10px;
         border-radius: 14px;
         background: #f0f7fd;
-        color: #0284c7;
-        border: 1px solid #bae6fd;
-      }
-
-      /* تنسيق خاص بنافذة إدارة المدرسة وحساب العمل */
-      #setUser .emis-edit-topbar,
-      #setUser .emis-nav-tabs-line,
-      #setUser .modal-body-content,
-      #setUser .modal-foot {
-        max-width: 960px;
-        margin-left: auto;
-        margin-right: auto;
-        width: 100%;
-      }
-
-      #setUser .emis-edit-title-group {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        width: 100%;
-        flex-direction: row-reverse;
-      }
-
-      #setUser .modal-body-content {
-        padding: 8px 2px 24px;
-      }
-
-      .user-summary-grid {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 12px;
-      }
-
-      .user-summary-item {
-        background: #f8fafc;
-        padding: 12px 14px;
-        border-radius: 12px;
-        border: 1px solid #e2e8f0;
-        text-align: right;
-        min-width: 0;
-      }
-
-      .user-summary-item span {
-        font-size: 0.74rem;
-        color: #64748b;
-        font-weight: 700;
-        display: block;
-      }
-
-      .user-summary-item strong {
-        font-size: 0.9rem;
-        color: #163858;
-        margin-top: 4px;
-        display: block;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        text-align: right;
+        color: #2487d0;
+        border: 1px solid #d3e1ee;
       }
 
       /* حقول الإدخال المحسنة */
       .modern-field-group {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 14px;
-      }
-
-      @media(max-width: 680px) {
-        .user-summary-grid,
-        .modern-field-group {
-          grid-template-columns: 1fr;
-        }
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 12px;
       }
 
       .modern-field {
         display: flex;
         flex-direction: column;
-        gap: 6px;
-        text-align: right;
+        gap: 5px;
       }
 
       .modern-field label {
@@ -5251,25 +5186,23 @@
 
       .modern-field input,
       .modern-field select {
-        height: 42px;
+        height: 40px;
         border-radius: 10px;
-        border: 1.5px solid #cbd5e1;
+        border: 1.5px solid #e2e8f0;
         padding: 0 12px;
         font-size: 0.88rem;
         font-weight: 700;
         color: #1e293b;
-        background: #f8fafc;
+        background: #ffffff;
         transition: all .18s ease;
         box-sizing: border-box;
-        width: 100%;
       }
 
       .modern-field input:focus,
       .modern-field select:focus {
-        background: #ffffff;
-        border-color: #0284c7;
+        border-color: #2487d0;
         outline: none;
-        box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
+        box-shadow: 0 0 0 3px rgba(36, 135, 208, 0.12);
       }
 
       /* زر الحفظ السفلي */
@@ -8705,18 +8638,21 @@
               </div>
 
               <!-- تفاصيل الحساب في سطر واحد متناسق -->
-              <div class="user-summary-grid">
-                <div class="user-summary-item">
-                  <span>اسم المستخدم</span>
-                  <strong id="userNameShow">—</strong>
+              <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:2px">
+                <div style="background:#f8fafc;padding:10px 14px;border-radius:12px;border:1px solid #e2e8f0">
+                  <span style="font-size:0.75rem;color:#64748b;font-weight:700;display:block">اسم المستخدم</span>
+                  <strong id="userNameShow"
+                    style="font-size:0.92rem;color:#163858;margin-top:2px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">—</strong>
                 </div>
-                <div class="user-summary-item">
-                  <span>رقم الهاتف المسجل</span>
-                  <strong id="userPhoneShow" style="color:#0284c7;direction:ltr">—</strong>
+                <div style="background:#f8fafc;padding:10px 14px;border-radius:12px;border:1px solid #e2e8f0">
+                  <span style="font-size:0.75rem;color:#64748b;font-weight:700;display:block">رقم الهاتف المسجل</span>
+                  <strong id="userPhoneShow"
+                    style="font-size:0.92rem;color:#2487d0;direction:ltr;text-align:right;margin-top:2px;display:block">—</strong>
                 </div>
-                <div class="user-summary-item">
-                  <span>حساب Google</span>
-                  <strong id="userEmailShow" style="font-size:0.84rem;color:#0369a1;direction:ltr">—</strong>
+                <div style="background:#f8fafc;padding:10px 14px;border-radius:12px;border:1px solid #e2e8f0">
+                  <span style="font-size:0.75rem;color:#64748b;font-weight:700;display:block">حساب Google</span>
+                  <strong id="userEmailShow"
+                    style="font-size:0.84rem;color:#0369a1;direction:ltr;text-align:right;margin-top:2px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">—</strong>
                 </div>
               </div>
 
@@ -8799,6 +8735,55 @@
                 <button type="button" class="btn" style="height:36px;background:#fff;border:1px solid #fca5a5;color:#b91c1c;font-weight:800;border-radius:10px"
                   onclick="deleteOrLeaveMyAccount()">إلغاء / حذف حسابي</button>
               </div>
+            </div>
+
+            <!-- بطاقة حساب Google المرتبط -->
+            <div class="settings-luxury-card">
+              <div class="settings-card-header">
+                <span class="sec-title">
+                  <svg width="20" height="20" viewBox="0 0 48 48">
+                    <path fill="#EA4335"
+                      d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+                    <path fill="#4285F4"
+                      d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+                    <path fill="#FBBC05"
+                      d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+                    <path fill="#34A853"
+                      d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+                  </svg>
+                  حساب Google الرسمي المرتبط
+                </span>
+                <span id="linkedGoogleAcc" class="sec-badge" style="background:#f1f5f9; color:#64748b">غير مرتبط</span>
+              </div>
+
+              <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px 14px">
+                <div style="display:flex; justify-content:space-between; margin-bottom:4px">
+                  <span style="font-size:0.8rem; color:#64748b; font-weight:700">رقم الهاتف:</span>
+                  <strong id="phoneAccShow" style="font-size:0.88rem; color:#1e293b; direction:ltr">—</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between">
+                  <span style="font-size:0.8rem; color:#64748b; font-weight:700">بريد Google:</span>
+                  <strong id="googleEmailShow" style="font-size:0.88rem; color:#1e293b; direction:ltr">—</strong>
+                </div>
+              </div>
+
+              <button id="googleLinkBtn" type="button"
+                style="width:100%; background:#fff; border:1.5px solid #cbd5e1; color:#333; height:40px; font-size:0.84rem; font-weight:700; display:flex; align-items:center; justify-content:center; gap:8px; border-radius:11px; cursor:pointer; transition:all .2s; margin-top:4px"
+                onclick="startGoogleLink()">
+                <svg width="18" height="18" viewBox="0 0 48 48">
+                  <path fill="#EA4335"
+                    d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+                  <path fill="#4285F4"
+                    d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+                  <path fill="#FBBC05"
+                    d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+                  <path fill="#34A853"
+                    d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+                </svg>
+                <span id="googleBtnTxt">ربط الحساب بحساب Google</span>
+              </button>
+              <div id="googleLinkMsg"
+                style="font-size:0.78rem; font-weight:700; color:#15803d; text-align:center; min-height:16px"></div>
             </div>
 
           </div>
@@ -9101,55 +9086,6 @@
                   ربط البوت الآن
                 </button>
               </div>
-            </div>
-
-            <!-- بطاقة حساب Google المرتبط -->
-            <div class="settings-luxury-card">
-              <div class="settings-card-header">
-                <span class="sec-title">
-                  <svg width="20" height="20" viewBox="0 0 48 48">
-                    <path fill="#EA4335"
-                      d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
-                    <path fill="#4285F4"
-                      d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
-                    <path fill="#FBBC05"
-                      d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
-                    <path fill="#34A853"
-                      d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
-                  </svg>
-                  حساب Google الرسمي المرتبط
-                </span>
-                <span id="linkedGoogleAcc" class="sec-badge" style="background:#f1f5f9; color:#64748b">غير مرتبط</span>
-              </div>
-
-              <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px 14px">
-                <div style="display:flex; justify-content:space-between; margin-bottom:4px">
-                  <span style="font-size:0.8rem; color:#64748b; font-weight:700">رقم الهاتف:</span>
-                  <strong id="phoneAccShow" style="font-size:0.88rem; color:#1e293b; direction:ltr">—</strong>
-                </div>
-                <div style="display:flex; justify-content:space-between">
-                  <span style="font-size:0.8rem; color:#64748b; font-weight:700">بريد Google:</span>
-                  <strong id="googleEmailShow" style="font-size:0.88rem; color:#1e293b; direction:ltr">—</strong>
-                </div>
-              </div>
-
-              <button id="googleLinkBtn" type="button"
-                style="width:100%; background:#fff; border:1.5px solid #cbd5e1; color:#333; height:40px; font-size:0.84rem; font-weight:700; display:flex; align-items:center; justify-content:center; gap:8px; border-radius:11px; cursor:pointer; transition:all .2s; margin-top:4px"
-                onclick="startGoogleLink()">
-                <svg width="18" height="18" viewBox="0 0 48 48">
-                  <path fill="#EA4335"
-                    d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
-                  <path fill="#4285F4"
-                    d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
-                  <path fill="#FBBC05"
-                    d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
-                  <path fill="#34A853"
-                    d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
-                </svg>
-                <span id="googleBtnTxt">ربط الحساب بحساب Google</span>
-              </button>
-              <div id="googleLinkMsg"
-                style="font-size:0.78rem; font-weight:700; color:#15803d; text-align:center; min-height:16px"></div>
             </div>
 
           </div>
