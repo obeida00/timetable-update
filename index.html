@@ -6577,8 +6577,387 @@
     }
     /* === END FIX MOBILE MODALS & BOTTOM BARS === */
 
+    /* === MODERN UI POLISH, SETTINGS REDESIGN & MOBILE CONSISTENCY === */
+    /* 1. General modern touches (cards, buttons, hints, smooth transitions) */
+    .card {
+      border-radius: 20px;
+      border: 1px solid rgba(203, 213, 225, 0.75);
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.045);
+      transition: box-shadow 0.25s ease;
+    }
+    .btn {
+      transition: transform 0.16s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+    }
+    .btn:active {
+      transform: scale(0.97);
+    }
+    .hint {
+      border-radius: 14px;
+      border: 1px solid #dbeafe;
+      background: linear-gradient(135deg, #f8fbff 0%, #eff6ff 100%);
+    }
+
+    /* 2. Desktop Students Toolbar Overlap Fix (#studBar) */
+    #studBar.toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    #studBar.toolbar label.search,
+    #studBar.toolbar label.sort {
+      flex: 1 1 200px;
+      max-width: 280px;
+      min-width: 175px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow: hidden;
+    }
+    #studBar.toolbar label.search input,
+    #studBar.toolbar label.sort select {
+      flex: 1 1 0%;
+      min-width: 0;
+      width: 100%;
+      text-overflow: ellipsis;
+    }
+
+    /* 3. Teacher Links View Mode Row */
+    .tlinks-view-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      width: 100%;
+    }
+    .tlinks-view-row select {
+      flex: 1 1 0%;
+      min-width: 0;
+    }
+
+    /* 4. Redesigned Settings Dashboard (#settings) */
+    .set-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px 20px;
+      margin: 12px 0 18px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #0f4c81 0%, #1d6fb8 55%, #2563eb 100%);
+      color: #ffffff;
+      box-shadow: 0 10px 26px rgba(29, 111, 184, 0.22);
+      position: relative;
+      overflow: hidden;
+    }
+    .set-hero::after {
+      content: '';
+      position: absolute;
+      inset-inline-end: -30px;
+      top: -30px;
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      pointer-events: none;
+    }
+    .set-hero-info {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+    .set-hero-ico {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(6px);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+    .set-hero-ico svg {
+      width: 24px;
+      height: 24px;
+      color: #fff;
+    }
+    .set-hero-txt h3 {
+      margin: 0 0 3px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #fff;
+    }
+    .set-hero-txt p {
+      margin: 0;
+      font-size: 0.82rem;
+      color: rgba(255, 255, 255, 0.88);
+      line-height: 1.45;
+    }
+    #settings .set-group-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #334155;
+      margin: 18px 0 10px;
+    }
+    #settings .set-bento {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      width: 100%;
+    }
+    #settings .set-tile {
+      border-radius: 18px;
+      padding: 16px;
+      border: 1.5px solid #e2e8f0;
+      border-top: 4px solid var(--tile-accent, #2563eb);
+      background: #ffffff;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    #settings .set-tile:hover {
+      transform: translateY(-3px);
+      border-color: var(--tile-accent, #2563eb);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.09);
+    }
+    #settings .set-tile-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    #settings .set-tile-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--tile-bg, #eff6ff);
+      color: var(--tile-accent, #2563eb);
+    }
+    #settings .set-tile-body b {
+      display: block;
+      font-size: 0.98rem;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+    #settings .set-tile-body span {
+      display: block;
+      font-size: 0.8rem;
+      color: #64748b;
+      line-height: 1.5;
+    }
+    #settings .set-tile-action {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--tile-accent, #2563eb);
+    }
+
+    /* 5. Support Modal Close Button */
+    .dev-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .dev-modal-head h2 {
+      margin: 0 !important;
+      border: 0 !important;
+      padding: 0 !important;
+    }
+    .dev-close-x {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 1.2rem;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .dev-close-x:hover {
+      background: #fee2e2;
+      color: #dc2626;
+      border-color: #fecaca;
+    }
+
+    /* 6. Mobile Consistency & Compact Sizing (<= 800px) */
+    @media (max-width: 800px) {
+      .app {
+        padding: 8px 8px 84px !important;
+      }
+      .card {
+        padding: 12px !important;
+        border-radius: 16px !important;
+      }
+      .card .set-head {
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+        margin-bottom: 6px !important;
+      }
+      .card .set-head > div:first-child {
+        gap: 8px !important;
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+      .card .set-head h2 {
+        font-size: 1rem !important;
+        padding-bottom: 3px !important;
+        border-bottom-width: 2px !important;
+        line-height: 1.3 !important;
+      }
+      .card .set-head .btn.w {
+        min-height: 34px !important;
+        height: 34px !important;
+        padding: 0 10px !important;
+        font-size: 0.8rem !important;
+        border-radius: 10px !important;
+      }
+      .card .ver-chip {
+        font-size: 0.72rem !important;
+        padding: 3px 9px !important;
+      }
+      .hint {
+        padding: 8px 10px !important;
+        font-size: 0.78rem !important;
+        border-radius: 11px !important;
+        margin: 6px 0 8px !important;
+        line-height: 1.45 !important;
+      }
+
+      /* Fix #generate & all toolbars so buttons never overflow or clip */
+      .toolbar,
+      #gBar.toolbar,
+      #studBar.toolbar {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+        gap: 7px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 0 10px !important;
+      }
+      .toolbar .btn,
+      #gBar.toolbar .btn,
+      #studBar.toolbar .btn {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        min-height: 38px !important;
+        height: auto !important;
+        padding: 7px 8px !important;
+        font-size: 0.78rem !important;
+        line-height: 1.25 !important;
+        white-space: normal !important;
+        text-align: center !important;
+        border-radius: 11px !important;
+        gap: 5px !important;
+      }
+      .toolbar .drop,
+      .toolbar .drop .btn {
+        width: 100% !important;
+        min-width: 0 !important;
+      }
+      /* Primary generate button spans full width nicely */
+      #gBar.toolbar > button.btn:first-child {
+        grid-column: 1 / -1 !important;
+        min-height: 42px !important;
+        font-size: 0.88rem !important;
+      }
+      #gBar.toolbar label.search {
+        grid-column: 1 / -1 !important;
+        width: 100% !important;
+        height: 38px !important;
+        min-height: 38px !important;
+      }
+      .toolbar label.search,
+      .toolbar label.sort,
+      #studBar.toolbar label.search,
+      #studBar.toolbar label.sort {
+        grid-column: 1 / -1 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        min-height: 36px !important;
+      }
+      .toolbar input,
+      .toolbar select {
+        height: 36px !important;
+        min-height: 36px !important;
+        font-size: 0.84rem !important;
+        border-radius: 10px !important;
+      }
+
+      /* Fix #waBot view mode row on mobile (stack cleanly instead of squeezing select) */
+      .tlinks-view-row {
+        flex-direction: column !important;
+        align-items: stretch !important;
+      }
+      .tlinks-view-row select,
+      #tLinksViewModeSelect,
+      #btnSaveTeacherViewMode {
+        width: 100% !important;
+        justify-content: center !important;
+      }
+
+      /* Compact Settings Hero & Bento cards on mobile */
+      .set-hero {
+        padding: 12px 14px !important;
+        margin: 8px 0 12px !important;
+        border-radius: 14px !important;
+      }
+      .set-hero-ico {
+        width: 40px !important;
+        height: 40px !important;
+        border-radius: 11px !important;
+      }
+      .set-hero-txt h3 {
+        font-size: 0.94rem !important;
+      }
+      .set-hero-txt p {
+        font-size: 0.75rem !important;
+      }
+      #settings .set-bento {
+        grid-template-columns: 1fr !important;
+        gap: 10px !important;
+      }
+      #settings .set-tile {
+        padding: 12px 14px !important;
+        border-radius: 14px !important;
+      }
+      #settings .set-tile-top {
+        margin-bottom: 6px !important;
+      }
+      #settings .set-tile-action {
+        margin-top: 8px !important;
+        padding-top: 8px !important;
+      }
+
+      /* Smooth horizontal scroll for filter chips (e.g. #views) */
+      .sec-chips, .grade-chips, [id*="Chips"], [id*="chips"] {
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+    }
+    /* === END MODERN UI POLISH === */
+
 </style>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 
 
@@ -8221,7 +8600,7 @@
             <label style="font-weight:800;color:#003a8c;display:flex;align-items:center;gap:6px;margin:0;font-size:0.88rem">
               <span>🎛️ صلاحية العرض في روابط المعلمين:</span>
             </label>
-            <div style="display:flex;gap:8px;align-items:center;width:100%">
+            <div class="tlinks-view-row">
               <select id="tLinksViewModeSelect" style="flex:1;box-sizing:border-box;padding:10px 12px;font-weight:700;border:1.5px solid #1890ff;border-radius:8px;background:#fff;color:#0f172a;font-size:0.86rem;line-height:1.4">
                 <option value="full">📅 عرض جدول الحصص كاملاً (الجدول الأسبوعي الكامل مع الإشعار)</option>
                 <option value="next_only">🔔 إشعار والدرس الحالي/القادم فقط (بدون إظهار الجدول الكامل)</option>
@@ -8510,16 +8889,30 @@
               <path d="M5 12h14M12 5l7 7-7 7" />
             </svg>
           </button>
-          <h2 style="margin:0"><span>لوحة الإعدادات</span></h2>
+          <h2 style="margin:0"><span>⚙️ لوحة الإعدادات</span></h2>
         </div>
         <span class="ver-chip" id="settingsVerChip">الإصدار 1.95</span>
       </div>
-      <p class="hint" style="margin:6px 0 4px">إدارة حسابك، خصائص المدرسة، أوقات الدوام، والنسخ الاحتياطي للنظام بكل سهولة.</p>
 
-      <div class="set-group-title no-print">الحساب والمدرسة والمنصة</div>
-      <div class="set-tiles no-print">
-        <button type="button" class="set-tile" onclick="openSet('setUser')">
-          <div class="set-tile-top">
+      <div class="set-hero no-print">
+        <div class="set-hero-info">
+          <div class="set-hero-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+          </div>
+          <div class="set-hero-txt">
+            <h3>مركز التحكم بالمدرسة والنظام</h3>
+            <p>إدارة الحساب، أوقات الدوام، الاشتراك، المزامنة عبر الهاتف، والنسخ الاحتياطي.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="set-group-title no-print">🏛️ الحساب والمدرسة والمنصة</div>
+      <div class="set-bento no-print">
+        <button type="button" class="set-tile" style="--tile-accent:#4f46e5;--tile-bg:#eef2ff" onclick="openSet('setUser')">
+          <div class="set-tile-head">
             <div class="ico-lg u-ico">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                 stroke-linejoin="round">
@@ -8527,21 +8920,22 @@
                 <path d="M6 12v5c3 3 9 3 12 0v-5" />
               </svg>
             </div>
-            <div class="set-tile-body">
-              <b>إدارة المدرسة والحساب</b>
-              <span>بيانات المدرسة، الدوام، الحساب، وفريق المعاونين</span>
-            </div>
+            <span class="set-tile-badge">الحساب والدوام</span>
+          </div>
+          <div class="set-tile-body">
+            <b>إدارة المدرسة والحساب</b>
+            <span>بيانات المدرسة، الدوام، الحساب، وفريق المعاونين</span>
           </div>
           <div class="set-tile-action">
             <span>فتح الإدارة</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
               <path d="m15 18-6-6 6-6" />
             </svg>
           </div>
         </button>
 
-        <button type="button" class="set-tile" onclick="openSubInfoOrPayment()">
-          <div class="set-tile-top">
+        <button type="button" class="set-tile" style="--tile-accent:#ea580c;--tile-bg:#fff7ed" onclick="openSubInfoOrPayment()">
+          <div class="set-tile-head">
             <div class="ico-lg" style="background:#fff7ed;color:#ea580c">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                 stroke-linejoin="round">
@@ -8549,21 +8943,22 @@
                 <line x1="1" y1="10" x2="23" y2="10" />
               </svg>
             </div>
-            <div class="set-tile-body">
-              <b>باقات الاشتراك</b>
-              <span>حالة الاشتراك، مدة الباقة، وطلب أو تفعيل الاشتراك</span>
-            </div>
+            <span class="set-tile-badge">الاشتراك</span>
+          </div>
+          <div class="set-tile-body">
+            <b>باقات الاشتراك</b>
+            <span>حالة الاشتراك، مدة الباقة، وطلب أو تفعيل الاشتراك</span>
           </div>
           <div class="set-tile-action">
             <span>فتح الباقات</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
               <path d="m15 18-6-6 6-6" />
             </svg>
           </div>
         </button>
 
-        <button type="button" class="set-tile" onclick="$('mobileQrModal').hidden=false">
-          <div class="set-tile-top">
+        <button type="button" class="set-tile" style="--tile-accent:#0284c7;--tile-bg:#e0f2fe" onclick="$('mobileQrModal').hidden=false">
+          <div class="set-tile-head">
             <div class="ico-lg s-ico" style="background:#e0f2fe;color:#0284c7">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                 stroke-linejoin="round">
@@ -8571,24 +8966,25 @@
                 <line x1="12" y1="18" x2="12.01" y2="18" />
               </svg>
             </div>
-            <div class="set-tile-body">
-              <b>تطبيق الهاتف والمزامنة</b>
-              <span>باركود فتح النظام على الموبايل والتعديل المباشر</span>
-            </div>
+            <span class="set-tile-badge">الموبايل</span>
+          </div>
+          <div class="set-tile-body">
+            <b>تطبيق الهاتف والمزامنة</b>
+            <span>باركود فتح النظام على الموبايل والتعديل المباشر</span>
           </div>
           <div class="set-tile-action">
             <span>عرض الباركود</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
               <path d="m15 18-6-6 6-6" />
             </svg>
           </div>
         </button>
       </div>
 
-      <div class="set-group-title no-print">البيانات والدعم الفني</div>
-      <div class="set-tiles set-tiles-2 no-print">
-        <button type="button" class="set-tile" onclick="openSet('setData')">
-          <div class="set-tile-top">
+      <div class="set-group-title no-print">💾 البيانات والدعم الفني</div>
+      <div class="set-bento no-print">
+        <button type="button" class="set-tile" style="--tile-accent:#16a34a;--tile-bg:#dcfce7" onclick="openSet('setData')">
+          <div class="set-tile-head">
             <div class="ico-lg d-ico">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                 stroke-linejoin="round">
@@ -8597,21 +8993,22 @@
                 <line x1="12" y1="3" x2="12" y2="15" />
               </svg>
             </div>
-            <div class="set-tile-body">
-              <b>التحديث والبيانات</b>
-              <span>النسخ الاحتياطي، استرداد البيانات، والتحديث السحابي</span>
-            </div>
+            <span class="set-tile-badge">النسخ الاحتياطي</span>
+          </div>
+          <div class="set-tile-body">
+            <b>التحديث والبيانات</b>
+            <span>النسخ الاحتياطي، استرداد البيانات، والتحديث السحابي</span>
           </div>
           <div class="set-tile-action">
             <span>فتح الإعدادات</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
               <path d="m15 18-6-6 6-6" />
             </svg>
           </div>
         </button>
 
-        <button type="button" class="set-tile" onclick="$('devBox').hidden=false">
-          <div class="set-tile-top">
+        <button type="button" class="set-tile" style="--tile-accent:#db2777;--tile-bg:#fce7f3" onclick="$('devBox').hidden=false">
+          <div class="set-tile-head">
             <div class="ico-lg" style="background:#fdf2f8;color:#db2777">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                 stroke-linejoin="round">
@@ -8620,14 +9017,15 @@
                 <circle cx="12" cy="10" r="2" />
               </svg>
             </div>
-            <div class="set-tile-body">
-              <b>الدعم الفني والمطور</b>
-              <span>عبيده العيثاوي (تواصل مباشر، استفسارات، ودعم فني)</span>
-            </div>
+            <span class="set-tile-badge">التواصل</span>
+          </div>
+          <div class="set-tile-body">
+            <b>الدعم الفني والمطور</b>
+            <span>عبيده العيثاوي (تواصل مباشر، استفسارات، ودعم فني)</span>
           </div>
           <div class="set-tile-action">
             <span>عرض التفاصيل</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
               <path d="m15 18-6-6 6-6" />
             </svg>
           </div>
@@ -9447,66 +9845,6 @@
       <div class="mob-scroll-hint no-print">↔ اسحب الجدول أفقياً (يمين / يسار) للاطلاع على كافة الصفوف والحصص بسهولة</div>
       <div id="viewOut"></div>
     </section>
-
-    <!-- شريط الملاحة السفلي الذكي للهواتف (Mobile Bottom Bar) -->
-    <nav class="mobile-bottom-nav no-print" id="mobileBottomNav">
-      <button type="button" class="mob-nav-btn active" data-mob-tab="homeSection" onclick="switchMobileTab('homeSection')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-          <polyline points="9 22 9 12 15 12 15 22" />
-        </svg>
-        <span>الرئيسية</span>
-      </button>
-      <button type="button" class="mob-nav-btn" data-mob-tab="views" onclick="switchMobileTab('views')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-          <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-          <line x1="16" y1="2" x2="16" y2="6" />
-          <line x1="8" y1="2" x2="8" y2="6" />
-          <line x1="3" y1="10" x2="21" y2="10" />
-        </svg>
-        <span>الجدول</span>
-      </button>
-      <button type="button" class="mob-nav-btn" data-mob-tab="generate" onclick="switchMobileTab('generate')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
-        </svg>
-        <span>إنشاء</span>
-      </button>
-      <button type="button" class="mob-nav-btn" data-mob-tab="more" onclick="switchMobileTab('more')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-          <circle cx="12" cy="12" r="1" />
-          <circle cx="19" cy="12" r="1" />
-          <circle cx="5" cy="12" r="1" />
-        </svg>
-        <span>المزيد</span>
-      </button>
-    </nav>
-    <div id="mobMoreSheet" class="modal no-print" hidden onclick="if(event.target===this)this.hidden=true">
-      <div class="modal-card" onclick="event.stopPropagation()" style="max-width:420px;padding:16px;position:relative">
-        <button type="button" class="sub-x" title="إغلاق" onclick="$('mobMoreSheet').hidden=true">×</button>
-        <h2 style="margin:0 0 10px;border:0;padding:0">المزيد</h2>
-        <div class="mob-more-grid">
-          <button type="button" class="btn w" onclick="switchMobileTab('teachers')">المعلمون</button>
-          <button type="button" class="btn w" onclick="switchMobileTab('students')">الطلاب</button>
-          <button type="button" class="btn w" onclick="switchMobileTab('subjects')">المواد</button>
-          <button type="button" class="btn w" onclick="switchMobileTab('classes')">الشعب</button>
-          <button type="button" class="btn w" onclick="switchMobileTab('settings')">الإعدادات</button>
-          <button type="button" class="btn w" onclick="if(typeof openSubInfoOrPayment==='function')openSubInfoOrPayment();var s=$('mobMoreSheet');if(s)s.hidden=true;">الاشتراك</button>
-        </div>
-        <div class="form-actions" style="margin-top:10px">
-          <button class="btn w ghost" type="button" onclick="$('mobMoreSheet').hidden=true">إغلاق</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- زر الرجوع السريع للرئيسية على الموبايل -->
-    <button type="button" id="mobFloatingHome" class="no-print" onclick="showTab('home')" style="display:none" title="الرجوع إلى شاشة البوابة الرئيسية">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5">
-        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-        <polyline points="9 22 9 12 15 12 15 22" />
-      </svg>
-      <span>الرئيسية</span>
-    </button>
 
     <footer class="app-footer no-print"
       style="margin-top:20px;padding:14px 20px;text-align:center;color:#64748b;font-size:0.84rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;border-top:1px solid #e2e8f0;border-radius:14px;background:rgba(255,255,255,0.7)">
@@ -11034,7 +11372,10 @@
 
   <div id="devBox" class="modal no-print" hidden onclick="if(event.target===this)this.hidden=true">
     <div class="modal-card" onclick="event.stopPropagation()" style="width:min(460px,100%)">
-      <h2>الدعم الفني والمطور</h2>
+      <div class="dev-modal-head">
+        <h2>الدعم الفني والمطور</h2>
+        <button type="button" class="dev-close-x" aria-label="إغلاق" onclick="$('devBox').hidden=true">×</button>
+      </div>
       <div
         style="background:linear-gradient(135deg,#f8fbfe,#e2e8f0);border:1px solid #d3e1ee;border-radius:14px;padding:14px 16px;margin:8px 0 14px;text-align:right">
         <div style="font-weight:800;color:#145d9b;font-size:0.96rem;margin-bottom:6px">عبيده العيثاوي — مطور برمجيات
@@ -11055,7 +11396,7 @@
                 d="M9.04 15.3 8.9 19.2c.3 0 .44-.13.6-.29l1.44-1.37 2.98 2.18c.55.3.94.14 1.1-.5l2-9.4c.18-.82-.3-1.15-.83-.95L4.3 11.4c-.8.3-.79.76-.14.96l3.7 1.15 8.58-5.4c.4-.25.77-.11.47.16z" />
             </svg>
           </span>
-          <div class="dev-txt"><b>تيليجرام Telegram</b><span>@ob992</span></div>
+          <div class="dev-txt"><b>تيليجرام Telegram</b><span dir="ltr" style="unicode-bidi:isolate;display:inline-block">@ob992</span></div>
           <span class="dev-pill" style="background:#e0f2fe;color:#0369a1">مراسلة</span>
         </a>
         <a class="dev-card" href="https://wa.me/9647813332882" target="_blank" rel="noopener">
@@ -11065,7 +11406,7 @@
                 d="M20 11.5A8.5 8.5 0 0 1 7.6 19.3L4 20.5l1.3-3.5A8.5 8.5 0 1 1 20 11.5zm-8.4 6.7a6.7 6.7 0 0 0 3.4-.9l.24-.14 2.03.53-.54-1.98.16-.26a6.7 6.7 0 1 0-5.3 2.75zm3.7-5c-.2-.1-1.18-.58-1.36-.64-.18-.07-.32-.1-.45.1-.13.2-.5.64-.62.77-.11.13-.23.15-.43.05a5.5 5.5 0 0 1-1.6-1c-.3-.33-.5-.73-.56-.86-.06-.13 0-.2.05-.3.05-.1.11-.26.17-.35.06-.1.08-.16.12-.27.04-.1.02-.2 0-.28-.03-.08-.45-1.08-.62-1.48-.16-.38-.33-.33-.45-.33h-.38c-.13 0-.34.05-.52.24-.18.2-.68.66-.68 1.62s.7 1.88.8 2.01c.1.13 1.37 2.1 3.32 2.94 1.24.54 1.73.58 2.35.49.36-.06 1.18-.48 1.35-.95.17-.47.17-.87.12-.95-.05-.08-.18-.13-.38-.23z" />
             </svg>
           </span>
-          <div class="dev-txt"><b>واتساب WhatsApp</b><span>07813332882</span></div>
+          <div class="dev-txt"><b>واتساب WhatsApp</b><span dir="ltr" style="unicode-bidi:isolate;display:inline-block">07813332882</span></div>
           <span class="dev-pill" style="background:#dcfce7;color:#15803d">محادثة</span>
         </a>
         <a class="dev-card" href="https://instagram.com/o9b2" target="_blank" rel="noopener">
@@ -11075,9 +11416,12 @@
                 d="M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zm10 1.8H7A2.2 2.2 0 0 0 4.8 7v10A2.2 2.2 0 0 0 7 19.2h10A2.2 2.2 0 0 0 19.2 17V7A2.2 2.2 0 0 0 17 4.8zM12 7.6A4.4 4.4 0 1 1 7.6 12 4.4 4.4 0 0 1 12 7.6zm0 1.8A2.6 2.6 0 1 0 14.6 12 2.6 2.6 0 0 0 12 9.4zm5.05-3.15a1.05 1.05 0 1 1-1.05 1.05 1.05 1.05 0 0 1 1.05-1.05z" />
             </svg>
           </span>
-          <div class="dev-txt"><b>إنستغرام Instagram</b><span>@o9b2</span></div>
+          <div class="dev-txt"><b>إنستغرام Instagram</b><span dir="ltr" style="unicode-bidi:isolate;display:inline-block">@o9b2</span></div>
           <span class="dev-pill" style="background:#fce7f3;color:#be185d">زيارة</span>
         </a>
+      </div>
+      <div class="form-actions" style="margin-top:14px;justify-content:flex-end">
+        <button type="button" class="btn w" onclick="$('devBox').hidden=true">إغلاق</button>
       </div>
     </div>
   </div>
@@ -11171,7 +11515,7 @@
     function storageKey() {
       return window._acc ? (KEY + "_" + window._acc) : (KEY + "_guest");
     }
-    const APP_VERSION = "2.28";
+    const APP_VERSION = "2.29";
     const APP_PUBLIC_URL = "https://bmdiq.vercel.app/";
 
     const GUIDE_STEPS = [];
@@ -25582,27 +25926,6 @@ ${mgr ? `<br><table cellpadding="0" cellspacing="0"><tr><td colspan="18" style="
   </div>
   <style>
     @keyframes pwaFadeIn { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
-  </style>
-
-  <div id="pwaInstallBanner" style="display:none;position:fixed;top:12px;left:12px;right:12px;z-index:999999;background:linear-gradient(135deg,#ffffff,#f0f7ff);border:1.5px solid #38bdf8;border-radius:18px;padding:12px 14px;box-shadow:0 12px 36px rgba(2,132,199,0.22);align-items:center;justify-content:space-between;gap:10px;animation:slideDownPwa 0.35s ease-out">
-    <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1">
-      <img src="/logo.png" alt="بوابة مدرستي" style="width:42px;height:42px;border-radius:50%!important;border:none!important;background:transparent!important;box-shadow:none!important;flex-shrink:0">
-      <div style="min-width:0;text-align:right">
-        <div style="font-weight:800;font-size:0.92rem;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">تثبيت تطبيق «بوابة مدرستي»</div>
-        <div style="font-size:0.75rem;color:#64748b;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="pwaBannerSubtitle">أضف التطبيق لشاشتك للوصول السريع بدون متصفح</div>
-      </div>
-    </div>
-    <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
-      <button type="button" id="pwaInstallBtn" onclick="triggerPwaInstall()" style="background:#2487d0;color:#fff;border:none;border-radius:12px;padding:8px 14px;font-size:0.82rem;font-weight:800;cursor:pointer;box-shadow:0 4px 12px rgba(36,135,208,0.35);font-family:inherit">تثبيت</button>
-      <button type="button" onclick="dismissPwaBanner()" style="background:transparent;border:none;color:#94a3b8;font-size:1.2rem;cursor:pointer;padding:4px 6px;line-height:1">×</button>
-    </div>
-  </div>
-
-  <style>
-    @keyframes slideDownPwa {
-      from { transform: translateY(-30px); opacity: 0; }
-      to { transform: translateY(0); opacity: 1; }
-    }
   </style>
 
   <script>
