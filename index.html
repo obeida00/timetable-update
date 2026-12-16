@@ -12055,9 +12055,10 @@
     let _sessWarnAt = 0;
     function handleSessionExpired(msg) {
       var now = Date.now();
-      if (now - _sessWarnAt < 60000) return;
+      if (now - _sessWarnAt < 300000) return;
       _sessWarnAt = now;
-      try { note(msg || "انتهت جلستك السحابية — يرجى تسجيل الخروج ثم الدخول مجدداً لاستئناف المزامنة"); } catch (e) { }
+      if (typeof isLinkedAssistant === "function" && isLinkedAssistant()) return;
+      try { toast("يرجى تسجيل الخروج ثم الدخول مجدداً لتحديث الجلسة السحابية"); } catch (e) { }
     }
     function syncToCloudNow(showToast) {
       if (typeof isViewOnly === "function" && isViewOnly()) {
@@ -18897,7 +18898,7 @@ ${mgr ? `<br><table cellpadding="0" cellspacing="0"><tr><td colspan="18" style="
       } catch (e) { }
       try { refreshAll(); } catch (e) { }
       try { renderMembersUI([], false, null); } catch (e) { }
-      try { if ($("schoolTeamMsg")) { $("schoolTeamMsg").style.color = "#b45309"; $("schoolTeamMsg").textContent = "⚠️ تمت إزالة حسابك من فريق المدرسة وحُذفت البيانات."; } } catch (e) { }
+      try { if ($("schoolTeamMsg")) $("schoolTeamMsg").textContent = ""; } catch (e) { }
       try { applyGate(localStatus()); } catch (e) { }
       try { showLicRemain(localStatus()); } catch (e) { }
       // تثبيت الحذف: نعيد الكتابة بعد لحظات لضمان عدم رجوع البيانات من حفظ تلقائي قديم
@@ -18915,9 +18916,6 @@ ${mgr ? `<br><table cellpadding="0" cellspacing="0"><tr><td colspan="18" style="
         const _a2 = loadAuth(), _n2 = normAcc(acc);
         if (_a2.users && _a2.users[_n2]) { _a2.users[_n2].removedSeen = true; saveAuth(_a2); }
       } catch (e) { }
-      if (_firstTime) {
-        note("⚠️ تمت إزالة حسابك من فريق المدرسة، وحُذفت البيانات المرتبطة به. رجعت للنسخة التجريبية 7 أيام — لتفعيل الاشتراك تواصل مع المطور.");
-      }
     }
 
     function renderMembersUI(members, isOwner, schoolCode) {
