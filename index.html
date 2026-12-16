@@ -11518,7 +11518,7 @@
     function storageKey() {
       return window._acc ? (KEY + "_" + window._acc) : (KEY + "_guest");
     }
-    const APP_VERSION = "2.30";
+    const APP_VERSION = "2.31";
     const APP_PUBLIC_URL = "https://bmdiq.vercel.app/";
 
     const GUIDE_STEPS = [];
@@ -11799,26 +11799,16 @@
       try { if (prevKey) add(parseDb(localStorage.getItem(prevKey))); } catch (e) { }
       let best = null, bestN = -1;
       cands.forEach(function (x) { const n = dbScore(x); if (n > bestN) { best = x; bestN = n; } });
-      // عند التعادل (مثل تغيير اسم معلم بدون تغيير العدد) ترجّح النسخة القادمة من السحابة
+      // عند force=true تُعتمد النسخة السحابية حتى لو كانت أصغر (طالما فيها بيانات صالحة)
       if (force && raw) {
         const rf = parseDb(raw);
-        if (rf && dbScore(rf) >= bestN) { best = rf; bestN = dbScore(rf); }
+        if (rf && dbScore(rf) > 0) { best = rf; bestN = dbScore(rf); }
       }
       hist = [];
       _lastSaved = "";
       if (best) {
-        // إذا كانت النسخة الأفضل لا تحتوي طلاب أو طلابها أقل، افحص المرشحين الآخرين لحماية قائمة الطلاب من الضياع
-        let maxStudents = (best.students && Array.isArray(best.students)) ? best.students : [];
-        cands.forEach(function (c) {
-          if (c && Array.isArray(c.students) && c.students.length > maxStudents.length) {
-            maxStudents = c.students;
-          }
-        });
         db = Object.assign(blankDb(), best);
         if (best.settings) db.settings = Object.assign(blankDb().settings, best.settings);
-        if (maxStudents.length > (db.students || []).length) {
-          db.students = maxStudents;
-        }
       } else {
         db = blankDb();
       }
@@ -11832,10 +11822,15 @@
       }
       try { restoreAssistantProfile(); } catch (eAs) { }
       _adopting = true;
-      try { save(true); } finally { _adopting = false; }
-      try { localStorage.removeItem(KEY + "_guest"); } catch (e) { }
-      try { if (typeof ensureOwnerStudents === "function") ensureOwnerStudents(); } catch (e) { }
-      try { refreshAll(); } catch (e) { }
+      try {
+        save(true);
+        try { localStorage.removeItem(KEY + "_guest"); } catch (e) { }
+        try { if (typeof ensureOwnerStudents === "function") ensureOwnerStudents(); } catch (e) { }
+        try { refreshAll(); } catch (e) { }
+        try { clearTimeout(_saveT); flushSave(); } catch (e) { }
+      } finally {
+        _adopting = false;
+      }
     }
 
 
@@ -12051,6 +12046,19 @@
         if (v > _editTs) _editTs = v;
       } catch (e) { }
     }
+    function setEditTs(ts) {
+      var n = Number(ts) || 0;
+      if (n <= 0) return;
+      _editTs = n;
+      try { if (window._acc) localStorage.setItem(KEY + "_ets_" + normAcc(window._acc), String(_editTs)); } catch (e) { }
+    }
+    let _sessWarnAt = 0;
+    function handleSessionExpired(msg) {
+      var now = Date.now();
+      if (now - _sessWarnAt < 60000) return;
+      _sessWarnAt = now;
+      try { note(msg || "انتهت جلستك السحابية — يرجى تسجيل الخروج ثم الدخول مجدداً لاستئناف المزامنة"); } catch (e) { }
+    }
     function syncToCloudNow(showToast) {
       if (typeof isViewOnly === "function" && isViewOnly()) {
         if (showToast) note("المساعد يشوف ويطبّع فقط");
@@ -12085,14 +12093,16 @@
       const tCount = (db && db.teachers) ? db.teachers.length : 0;
       const cCount = (db && db.classes) ? db.classes.length : 0;
       const sCount = (db && db.subjects) ? db.subjects.length : 0;
-      try { localStorage.setItem("tt_pending_sync_" + acc, String(_editTs || Date.now())); } catch (e) { }
+      const sentTs = _editTs || 0;
+      try { localStorage.setItem("tt_pending_sync_" + acc, String(sentTs || Date.now())); } catch (e) { }
       fetch("https://schol-table-bot.iq-school-timetable.workers.dev/api/sync", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           acc: acc,
+          tok: sessTok(acc),
           data: s,
-          updated_at: _editTs || 0,
+          updated_at: sentTs,
           share_owner: window._schoolOwner || "",
           school: school,
           teachers_count: tCount,
@@ -12102,16 +12112,25 @@
           user_name: (db && db.settings && db.settings.userName) || localStorage.getItem("tt_user_name_" + acc) || "",
           version: APP_VERSION
         })
-      }).then(function (r) { return r.json(); }).then(function (res) {
+      }).then(function (r) {
+        return r.json().then(function (j) { return { status: r.status, body: j }; }).catch(function () { return { status: r.status, body: null }; });
+      }).then(function (wrap) {
+        var res = wrap && wrap.body;
+        if (wrap && wrap.status === 403 && res && res.reason === "auth") {
+          handleSessionExpired(res.message);
+          return;
+        }
         if (res && res.ok) {
           try { localStorage.removeItem("tt_pending_sync_" + acc); } catch (e) { }
+          if (res.ts && sentTs && Number(res.ts) === Number(sentTs)) {
+            _ownTsApplied = Math.max(_ownTsApplied, Number(res.ts));
+          }
         }
-        if (res && res.ts) _ownTsApplied = Math.max(_ownTsApplied, res.ts | 0);
         if (showToast && res && res.ok) {
           okNote("تمت المزامنة مع بوت التيليجرام بنجاح ☁️");
         }
       }).catch(function () {
-        try { localStorage.setItem("tt_pending_sync_" + acc, String(_editTs || Date.now())); } catch (e) { }
+        try { localStorage.setItem("tt_pending_sync_" + acc, String(sentTs || Date.now())); } catch (e) { }
       });
     }
     function persistCloud(s) {
@@ -17839,55 +17858,78 @@ ${mgr ? `<br><table cellpadding="0" cellspacing="0"><tr><td colspan="18" style="
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ acc: acc, pw: pw })
-      }).then(function (res) { return res.json(); })
-        .then(function (cloudRes) {
-          if (cloudRes && cloudRes.ok) {
-            if (fastOpened) {
-              try {
-                if (cloudRes.bind_token) {
-                  localStorage.setItem("tt_bind_tok_" + acc, cloudRes.bind_token);
-                  localStorage.setItem("tt_sess_tok_" + normAcc(acc), cloudRes.bind_token);
-                }
-                var cloudTxt = cloudRes.data || cloudRes.shared_data || "";
-                if (cloudTxt && dbScore(parseDb(cloudTxt)) > dbScore(db)) {
-                  mergeDisk(cloudTxt);
-                }
-              } catch (eSync) { }
-              return;
-            }
-            onCloudLoginSuccess(acc, pw, cloudRes);
-            return;
-          }
+      }).then(function (res) {
+        return res.json().then(function (j) { return { status: res.status, okHttp: res.ok, body: j }; })
+          .catch(function () { return { status: res.status, okHttp: res.ok, body: null }; });
+      }).then(function (wrap) {
+        var cloudRes = wrap && wrap.body;
+        if (cloudRes && cloudRes.ok) {
           if (fastOpened) {
             try {
-              var lb = document.getElementById("loginBox");
-              if (lb) { lb.hidden = false; lb.style.display = ""; }
-            } catch (eLb) { }
+              if (cloudRes.bind_token) {
+                localStorage.setItem("tt_bind_tok_" + acc, cloudRes.bind_token);
+                localStorage.setItem("tt_sess_tok_" + normAcc(acc), cloudRes.bind_token);
+              }
+              var cloudTxt = cloudRes.data || cloudRes.shared_data || "";
+              if (cloudTxt && dbScore(parseDb(cloudTxt)) > dbScore(db)) {
+                mergeDisk(cloudTxt);
+              }
+            } catch (eSync) { }
+            return;
           }
-          if (cloudRes && (cloudRes.reason === 'not_google_linked' || cloudRes.reason === 'nouser' || cloudRes.reason === 'no_pin')) {
-            loginMsg(cloudRes.message || 'هذا الرقم غير مسجل. أنشئ حساب مدير أو اطلب من المدير إضافتك كمعاون.');
-          } else if (cloudRes && cloudRes.reason === 'pass') {
-            loginMsg('رمز الدخول غير صحيح');
-          } else if (cloudRes && (cloudRes.reason === 'trial_expired' || cloudRes.reason === 'deleted' || cloudRes.reason === 'expired')) {
-            if (cloudRes.school) {
-              loginMsg(cloudRes.message || "اشتراك المدرسة منتهٍ — راجع المدير. ما تحتاج تدفع من حسابك.");
-            } else if (cloudRes.reason === "deleted") {
-              loginMsg("هذا الحساب محذوف — إذا انضميت كمعاون/مساعد اطلب من المدير يضيفك مرة ثانية");
-            } else {
-              const msgMap = {
-                trial_expired: "انتهت التجربة المجانية — فعّل اشتراكك للمتابعة (وبعد ٣ أيام من الانتهاء يُحذف الحساب)",
-                expired: "انتهى الاشتراك — جدّد للمتابعة"
-              };
-              loginMsg(msgMap[cloudRes.reason] || "انتهى الاشتراك");
-              if ($('accIn')) $('accIn').value = acc;
-              try { openSubInfoOrPayment(); } catch (e) { }
-            }
+          onCloudLoginSuccess(acc, pw, cloudRes);
+          return;
+        }
+        if (fastOpened) {
+          try {
+            var lb = document.getElementById("loginBox");
+            if (lb) { lb.hidden = false; lb.style.display = ""; }
+          } catch (eLb) { }
+        }
+        if (!wrap.okHttp || (wrap.status >= 500) || (cloudRes && cloudRes.reason === 'error') || !cloudRes) {
+          loginMsg('خطأ في السيرفر (' + (wrap.status || 500) + ') — يرجى المحاولة بعد قليل');
+          return;
+        }
+        if (cloudRes.reason === 'not_google_linked' || cloudRes.reason === 'nouser' || cloudRes.reason === 'no_pin' || cloudRes.reason === 'account') {
+          loginMsg(cloudRes.message || 'هذا الرقم غير مسجل. أنشئ حساب مدير أو اطلب من المدير إضافتك كمعاون.');
+        } else if (cloudRes.reason === 'pass') {
+          loginMsg(cloudRes.message || 'رمز الدخول غير صحيح');
+        } else if (cloudRes.reason === 'trial_expired' || cloudRes.reason === 'deleted' || cloudRes.reason === 'expired') {
+          if (cloudRes.school) {
+            loginMsg(cloudRes.message || "اشتراك المدرسة منتهٍ — راجع المدير. ما تحتاج تدفع من حسابك.");
+          } else if (cloudRes.reason === "deleted") {
+            loginMsg("هذا الحساب محذوف — إذا انضميت كمعاون/مساعد اطلب من المدير يضيفك مرة ثانية");
           } else {
-            verifyViaCloudSync(acc, pw, fallbackLocal);
+            const msgMap = {
+              trial_expired: "انتهت التجربة المجانية — فعّل اشتراكك للمتابعة (وبعد ٣ أيام من الانتهاء يُحذف الحساب)",
+              expired: "انتهى الاشتراك — جدّد للمتابعة"
+            };
+            loginMsg(msgMap[cloudRes.reason] || "انتهى الاشتراك");
+            if ($('accIn')) $('accIn').value = acc;
+            try { openSubInfoOrPayment(); } catch (e) { }
           }
-        }).catch(function () {
-          verifyViaCloudSync(acc, pw, fallbackLocal);
-        });
+        } else {
+          loginMsg(cloudRes.message || 'تعذر تسجيل الدخول — تحقق من البيانات وحاول مرة أخرى');
+        }
+      }).catch(function () {
+        if (typeof navigator !== "undefined" && navigator.onLine === false) {
+          const rOff = localLogin(acc, pw);
+          if (rOff && rOff.ok) {
+            okNote("تم الدخول بدون إنترنت");
+            afterAccount(rOff);
+            return;
+          }
+          loginMsg("لا يوجد اتصال بالإنترنت — تحقق من الشبكة ثم أعد المحاولة");
+          return;
+        }
+        const rLocal = localLogin(acc, pw);
+        if (rLocal && rLocal.ok) {
+          okNote("تم الدخول بدون إنترنت");
+          afterAccount(rLocal);
+          return;
+        }
+        loginMsg("تعذر الاتصال بالسحابة — تحقق من الإنترنت أو جرّب لاحقاً");
+      });
     }
 
     function verifyViaCloudSync(acc, pw, fallbackLocal) {
@@ -18456,6 +18498,13 @@ ${mgr ? `<br><table cellpadding="0" cellspacing="0"><tr><td colspan="18" style="
           fetch(CLOUD_BASE + "/api/auth/register", {
             method: "POST", headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ acc: acc, pw: newPw, name: userNameVal, ticket: _otpFlow.ticket })
+          }).then(function (r) { return r.json(); }).then(function (rj) {
+            if (rj && rj.bind_token) {
+              try {
+                localStorage.setItem("tt_bind_tok_" + acc, rj.bind_token);
+                localStorage.setItem("tt_sess_tok_" + normAcc(acc), rj.bind_token);
+              } catch (eTk) { }
+            }
           }).catch(function () { });
         } catch (e) { }
         finishOtpSubmit();
@@ -18492,6 +18541,13 @@ ${mgr ? `<br><table cellpadding="0" cellspacing="0"><tr><td colspan="18" style="
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ acc: acc, pw: newPw, name: userNameVal, ticket: _otpFlow.ticket })
+            }).then(function (r) { return r.json(); }).then(function (rj) {
+              if (rj && rj.bind_token) {
+                try {
+                  localStorage.setItem("tt_bind_tok_" + acc, rj.bind_token);
+                  localStorage.setItem("tt_sess_tok_" + normAcc(acc), rj.bind_token);
+                } catch (eTk) { }
+              }
             }).catch(function () { });
           } catch (e) { }
 
@@ -18632,9 +18688,16 @@ ${mgr ? `<br><table cellpadding="0" cellspacing="0"><tr><td colspan="18" style="
       var acc = String(window._acc || "").trim();
       if (!acc) { okNote("سجّل دخول أولاً"); return; }
       if ($("licMsg")) $("licMsg").textContent = "جاري التحقق من السحابة...";
-      fetch("https://schol-table-bot.iq-school-timetable.workers.dev/api/get_school_info?acc=" + encodeURIComponent(acc) + "&t=" + Date.now())
-        .then(function (r) { return r.json(); })
-        .then(function (d) {
+      fetch(withTok("https://schol-table-bot.iq-school-timetable.workers.dev/api/get_school_info?acc=" + encodeURIComponent(acc) + "&t=" + Date.now(), acc))
+        .then(function (r) {
+          return r.json().then(function (j) { return { status: r.status, body: j }; }).catch(function () { return { status: r.status, body: null }; });
+        })
+        .then(function (wrap) {
+          var d = wrap && wrap.body;
+          if (wrap && wrap.status === 403 && d && d.reason === "auth") {
+            handleSessionExpired(d.message);
+            return;
+          }
           if (d && d.ok && d.paid && d.until) {
             var a = loadAuth();
             if (!a.users) a.users = {};
@@ -18939,14 +19002,27 @@ ${mgr ? `<br><table cellpadding="0" cellspacing="0"><tr><td colspan="18" style="
       if (!acc) return Promise.resolve("");
       const me = window._acc || acc;
       return fetch(withTok("https://schol-table-bot.iq-school-timetable.workers.dev/api/sync?acc=" + encodeURIComponent(acc) + "&as=" + encodeURIComponent(me), me))
-        .then(function (res) { return res.json(); })
-        .then(function (d) { return (d && d.ok && d.data) || ""; })
+        .then(function (res) {
+          return res.json().then(function (j) { return { status: res.status, body: j }; }).catch(function () { return { status: res.status, body: null }; });
+        })
+        .then(function (wrap) {
+          var d = wrap && wrap.body;
+          if (wrap && wrap.status === 403 && d && d.reason === "auth") handleSessionExpired(d.message);
+          return (d && d.ok && d.data) || "";
+        })
         .catch(function () { return ""; });
     }
     function cloudGetSchoolInfo(acc) {
       if (!acc) return Promise.resolve(null);
-      return fetch(withTok(withTok("https://schol-table-bot.iq-school-timetable.workers.dev/api/get_school_info?acc=" + encodeURIComponent(acc), acc), acc))
-        .then(function (res) { return res.json(); })
+      return fetch(withTok("https://schol-table-bot.iq-school-timetable.workers.dev/api/get_school_info?acc=" + encodeURIComponent(acc), acc))
+        .then(function (res) {
+          return res.json().then(function (j) { return { status: res.status, body: j }; }).catch(function () { return { status: res.status, body: null }; });
+        })
+        .then(function (wrap) {
+          var d = wrap && wrap.body;
+          if (wrap && wrap.status === 403 && d && d.reason === "auth") handleSessionExpired(d.message);
+          return d || null;
+        })
         .catch(function () { return null; });
     }
     function bestOfData(a, b) {
@@ -18956,7 +19032,8 @@ ${mgr ? `<br><table cellpadding="0" cellspacing="0"><tr><td colspan="18" style="
       if (!raw) return;
       var s = String(raw);
       var hh = s.length + "|" + s.slice(0, 96) + "|" + s.slice(-96);
-      ts = ts || 0;
+      ts = Number(ts) || 0;
+      try { clearTimeout(_saveT); flushSave(); } catch (eFl) { }
       ensureEditTs();
       // تعديلاتنا المحلية أحدث من هذه النسخة السحابية (تعديل أثناء انقطاع الشبكة)
       // فلا نطمسها بها — سنرفعها نحن عند عودة الاتصال
@@ -18971,6 +19048,7 @@ ${mgr ? `<br><table cellpadding="0" cellspacing="0"><tr><td colspan="18" style="
       if (dbScore(parseDb(s)) <= 0) return;
       window._lastSharedDataHash = hh;
       mergeDisk(s, true);
+      if (ts) setEditTs(ts);
       try { restoreAssistantProfile(); } catch (eAs2) { }
       try { renderSettings(); } catch (e) { }
       try { if (typeof renderViews === "function") renderViews(); } catch (e) { }
@@ -18993,6 +19071,7 @@ ${mgr ? `<br><table cellpadding="0" cellspacing="0"><tr><td colspan="18" style="
         if (r.owner_acc) window._cloudOwnerAcc = r.owner_acc;
         if (r.is_owner) {
           window._isOwner = true;
+          window._myRole = "owner";
           db.settings.userRole = "owner";
           window._myPerms = null;
           try { delete db.settings.linkedSchool; } catch (eLs) { }
@@ -19010,6 +19089,7 @@ ${mgr ? `<br><table cellpadding="0" cellspacing="0"><tr><td colspan="18" style="
           // لا نسمح بنزول مالك المدرسة لدور معاون (بيانات ملتصقة من نسخة قديمة)
           if (sameLoginAcc(r.owner_acc, window._acc || "")) {
             window._isOwner = true;
+            window._myRole = "owner";
             db.settings.userRole = "owner";
             window._myPerms = null;
             try { delete db.settings.linkedSchool; } catch (eLs3) { }
@@ -19020,6 +19100,7 @@ ${mgr ? `<br><table cellpadding="0" cellspacing="0"><tr><td colspan="18" style="
             db.settings.linkedSchool = r.owner_acc;
             window._isOwner = false;
             db.settings.userRole = (r.my_role === "viewer") ? "viewer" : "assistant";
+            window._myRole = db.settings.userRole;
             window._myPerms = r.my_perms || defaultClientPerms(db.settings.userRole);
             try { localStorage.setItem("tt_linked_school_" + (window._acc || ""), r.owner_acc); } catch (eL) { }
             try { localStorage.setItem("tt_user_role_" + (window._acc || ""), db.settings.userRole); } catch (eL2) { }
@@ -19045,6 +19126,8 @@ ${mgr ? `<br><table cellpadding="0" cellspacing="0"><tr><td colspan="18" style="
         try { applyGate(localStatus()); } catch (e) { }
       }
       if (r.is_owner) {
+        try { clearTimeout(_saveT); flushSave(); } catch (eFl) { }
+        ensureEditTs();
         // فحص إذا كانت السحابة تحتوي طلاباً وبيانات أفضل غير موجودة محلياً، فاسترجعها فوراً
         var localStudCount = (typeof db !== "undefined" && db && db.students && Array.isArray(db.students)) ? db.students.length : 0;
         var needsPull = (r.own_ts && r.own_ts > _ownTsApplied && r.own_ts > _editTs) || (localStudCount === 0);
@@ -19052,12 +19135,17 @@ ${mgr ? `<br><table cellpadding="0" cellspacing="0"><tr><td colspan="18" style="
           (function (ts) {
             cloudFetchData(window._acc || "").then(function (d) {
               if (d) {
+                try { clearTimeout(_saveT); flushSave(); } catch (eFl2) { }
+                ensureEditTs();
+                if (ts && _editTs && Number(ts) < _editTs) return;
                 var cDb = parseDb(d);
                 var cStuds = (cDb && Array.isArray(cDb.students)) ? cDb.students.length : 0;
-                if (cStuds > localStudCount || (ts && ts > _ownTsApplied)) {
-                  _ownTsApplied = ts || Date.now();
+                if (cStuds > localStudCount || (ts && Number(ts) > _ownTsApplied)) {
+                  var appliedTs = Number(ts) || Date.now();
+                  _ownTsApplied = Math.max(_ownTsApplied, appliedTs);
                   mergeDisk(d, true);
-                  _sharedTsApplied = _ownTsApplied;
+                  _sharedTsApplied = Math.max(_sharedTsApplied, _ownTsApplied);
+                  setEditTs(appliedTs);
                   try { renderStudents(); } catch (eSt) { }
                 }
               }
@@ -19079,6 +19167,13 @@ ${mgr ? `<br><table cellpadding="0" cellspacing="0"><tr><td colspan="18" style="
           okNote("✅ تمت الموافقة على انضمامك للمدرسة — تم تحديث الجدول والاشتراك");
         }
       } catch (e) { }
+      if (r.is_owner && Array.isArray(r.members)) {
+        if (Date.now() - (window._memberMutatingAt || 0) < 4000) return;
+        window._schoolMembers = r.members.filter(function (x) {
+          return x && !(typeof sameLoginAcc === "function" && sameLoginAcc(x.account, window._acc));
+        });
+        try { if (typeof db !== "undefined" && db && db.settings) db.settings.teamMembers = window._schoolMembers; } catch (eTm) { }
+      }
       renderMembersUI(r.members || [], r.is_owner, r.school_code);
     }
     // طلبات الانضمام المعلّقة (لمدير المدرسة)
@@ -19665,14 +19760,6 @@ ${mgr ? `<br><table cellpadding="0" cellspacing="0"><tr><td colspan="18" style="
     window.addEventListener("beforeunload", function () { try { clearTimeout(_saveT); flushSave(); } catch (e) { } });
     document.addEventListener("visibilitychange", function () { if (document.hidden) { try { clearTimeout(_saveT); flushSave(); } catch (e) { } } });
     setInterval(function () { try { flushSave(); } catch (e) { } }, 8000);
-    // فحص سريع لحالة العضوية: يكشف الإزالة من الفريق أو الموافقة أو تعديلات جديدة فوراً
-    setInterval(function () {
-      try {
-        if (!window._acc) return;
-        if (document.hidden) return;
-        refreshTeamMembers();
-      } catch (e) { }
-    }, 7000);
     // فحص فوري عند العودة للتطبيق
     document.addEventListener("visibilitychange", function () {
       try {
@@ -19829,7 +19916,7 @@ ${mgr ? `<br><table cellpadding="0" cellspacing="0"><tr><td colspan="18" style="
         info.newer = false;
         info.current = cur;
       }
-      if (info.newer) offerUpdate(info, !!manual);
+      if (info.newer) offerUpdate(info, !!manual || !!info.force);
       else { dismissUpdateUi(); if (manual) showLatestUpdate(info.current || cur); }
     }
     function checkAppUpdate(manual) {
@@ -19849,7 +19936,7 @@ ${mgr ? `<br><table cellpadding="0" cellspacing="0"><tr><td colspan="18" style="
       fetchRemoteUpdateJson().then(function (j) {
         var cur = effectiveVer();
         var remote = String(j.version || "");
-        done({ ok: true, newer: verNewer(remote, cur), remote: remote, current: cur, notes: j.notes || "" });
+        done({ ok: true, newer: verNewer(remote, cur), remote: remote, current: cur, notes: j.notes || "", force: !!j.force });
       }).catch(function () {
         var api2 = pyApi();
         if (api2 && api2.check_update) {
@@ -19872,7 +19959,7 @@ ${mgr ? `<br><table cellpadding="0" cellspacing="0"><tr><td colspan="18" style="
           info.newer = false;
           info.current = cur;
         }
-        if (info.newer) offerUpdate(info, !!manual);
+        if (info.newer) offerUpdate(info, !!manual || !!info.force);
         else { dismissUpdateUi(); if (manual) showLatestUpdate(info.current || cur); }
       }).catch(function () { if (manual) showLatestUpdate(effectiveVer()); });
     }
@@ -19925,6 +20012,7 @@ ${mgr ? `<br><table cellpadding="0" cellspacing="0"><tr><td colspan="18" style="
     // مزامنة سحابية فورية كل 5 ثوانٍ للأعضاء + كل 20 ثانية للمالك والتحديثات
     var _syncCounter = 0;
     setInterval(function () {
+      if (document.hidden) return;
       _syncCounter++;
       // مزامنة فريق العمل وجلب بيانات المالك كل 5 ثوانٍ
       try { refreshTeamMembers(); } catch (e) { }
@@ -20739,6 +20827,13 @@ ${mgr ? `<br><table cellpadding="0" cellspacing="0"><tr><td colspan="18" style="
             acc: r.account, pw: window._regTemp.pw, name: window._regTemp.name,
             school: schoolName, directorate: directorate
           })
+        }).then(function (res) { return res.json(); }).then(function (rj) {
+          if (rj && rj.bind_token) {
+            try {
+              localStorage.setItem("tt_bind_tok_" + r.account, rj.bind_token);
+              localStorage.setItem("tt_sess_tok_" + normAcc(r.account), rj.bind_token);
+            } catch (eTk) { }
+          }
         }).catch(function () { });
       } catch (eReg) { }
 
@@ -20999,6 +21094,7 @@ ${mgr ? `<br><table cellpadding="0" cellspacing="0"><tr><td colspan="18" style="
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             acc: currentAcc,
+            tok: sessTok(currentAcc),
             email: realEmail,
             google_email: realEmail,
             phone: currentAcc
@@ -21123,6 +21219,7 @@ ${mgr ? `<br><table cellpadding="0" cellspacing="0"><tr><td colspan="18" style="
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           acc: curAcc,
+          tok: sessTok(curAcc),
           phone: phone,
           email: linkedEmail,
           google_email: linkedEmail,
@@ -21131,6 +21228,10 @@ ${mgr ? `<br><table cellpadding="0" cellspacing="0"><tr><td colspan="18" style="
           role: role
         })
       }).then(function (r) { return r.json(); }).then(function (res) {
+        if (res && res.reason === "auth") {
+          handleSessionExpired(res.message);
+          return;
+        }
         if (res && res.ok && res.account) {
           window._acc = res.account;
           const a = loadAuth();
@@ -21228,6 +21329,7 @@ ${mgr ? `<br><table cellpadding="0" cellspacing="0"><tr><td colspan="18" style="
       var pin = ((document.getElementById("memEditPin") || {}).value || "").trim();
       var role = ((document.getElementById("memEditRole") || {}).value) || "assistant";
       if (pin && pin.length < 4) { note("رمز الدخول ٤ أرقام على الأقل"); return; }
+      window._memberMutatingAt = Date.now();
       var body = { owner_acc: window._acc, member_acc: memberAcc, role: role, perms: defaultClientPerms(role), name: name, tok: sessTok(window._acc) };
       if (pin) body.pin = pin;
       fetch("https://schol-table-bot.iq-school-timetable.workers.dev/api/update_member", {
@@ -21235,6 +21337,7 @@ ${mgr ? `<br><table cellpadding="0" cellspacing="0"><tr><td colspan="18" style="
         body: JSON.stringify(body)
       }).then(function (r) { return r.json(); }).then(function (res) {
         if (res && res.ok) {
+          window._memberMutatingAt = Date.now();
           window._schoolMembers = res.members || window._schoolMembers;
           if (typeof db !== 'undefined' && db && db.settings) { db.settings.teamMembers = window._schoolMembers; try { save(true); } catch (eSv) { } }
           renderMembersUI(window._schoolMembers, true, null);
@@ -21252,6 +21355,7 @@ ${mgr ? `<br><table cellpadding="0" cellspacing="0"><tr><td colspan="18" style="
       }
       role = (role === "viewer") ? "viewer" : "assistant";
       var perms = defaultClientPerms(role);
+      window._memberMutatingAt = Date.now();
       if (selEl) selEl.disabled = true;
       fetch("https://schol-table-bot.iq-school-timetable.workers.dev/api/update_member", {
         method: "POST", headers: { "Content-Type": "application/json" },
@@ -21259,6 +21363,7 @@ ${mgr ? `<br><table cellpadding="0" cellspacing="0"><tr><td colspan="18" style="
       }).then(function (r) { return r.json(); }).then(function (res) {
         if (selEl) selEl.disabled = false;
         if (res && res.ok) {
+          window._memberMutatingAt = Date.now();
           window._schoolMembers = (res.members || window._schoolMembers || []).filter(function (x) {
             return x && !(typeof sameLoginAcc === "function" && sameLoginAcc(x.account, window._acc));
           });
