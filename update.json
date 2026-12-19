@@ -1,7 +1,7 @@
 {
     "index": "https://raw.githubusercontent.com/obeida00/timetable-update/main/index.html",
     "mobileBundle": "https://raw.githubusercontent.com/obeida00/timetable-update/main/mobile_bundle.zip",
-    "version": "2.31",
+    "version": "2.32",
     "force": true,
-    "notes": "تحديث 2.31: إصلاحات المزامنة ومنع استرجاع المحذوفات، وتشديد أمان الجلسات والتوكنات لكل جهاز، وتحسين رسائل أخطاء تسجيل الدخول."
+    "notes": "تحديث 2.32: الواجهة الحديثة الموحدة بالكامل، الشعار الجديد، تحسين لوحة الإعدادات والاشتراك، ومنع استرجاع المحذوفات أثناء المزامنة."
 }
