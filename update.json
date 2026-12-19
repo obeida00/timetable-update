@@ -1,7 +1,9 @@
 {
     "index": "https://raw.githubusercontent.com/obeida00/timetable-update/main/index.html",
+    "ico": "https://raw.githubusercontent.com/obeida00/timetable-update/main/app.ico",
+    "logo": "https://raw.githubusercontent.com/obeida00/timetable-update/main/logo.png",
     "mobileBundle": "https://raw.githubusercontent.com/obeida00/timetable-update/main/mobile_bundle.zip",
-    "version": "2.33",
+    "version": "2.34",
     "force": true,
-    "notes": "تحديث 2.33: عرض المعلمين بالبطاقات، إصلاح شريط أوقات الدوام الفعلي (العد التنازلي للبدء والانتهاء)، إظهار شريط معلومات الاشتراك، وتحديث الشعار في الشريط العلوي."
+    "notes": "تحديث 2.34: قوائم الإعدادات المنسدلة، عرض المعلمين والمواد بالبطاقات، إصلاح قائمة الهاتف وتنسيق شاشة الجوال، تحديث الشعار والأيقونات تلقائياً."
 }
