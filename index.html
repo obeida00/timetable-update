@@ -8210,7 +8210,7 @@
   <div id="appSplashScreen" style="position:fixed;inset:0;background:radial-gradient(ellipse 80% 50% at 85% -10%, rgba(14,163,113,.1), transparent 60%),radial-gradient(ellipse 70% 45% at 15% -5%, rgba(8,145,178,.07), transparent 60%),linear-gradient(to right, rgba(15,23,42,.025) 1px, transparent 1px),linear-gradient(to bottom, rgba(15,23,42,.025) 1px, transparent 1px),#fbfbfd;background-size:100% 100%,100% 100%,56px 56px,56px 56px;z-index:99999999;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity 0.45s cubic-bezier(0.4,0,0.2,1),visibility 0.45s;font-family:'Tajawal','Cairo',sans-serif;user-select:none">
     <div style="display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px;animation:splashPopIn 0.5s cubic-bezier(0.16,1,0.3,1) both">
       <div style="width:92px;height:92px;border-radius:24px;background:#fff;display:flex;align-items:center;justify-content:center;margin-bottom:16px;padding:6px;box-shadow:0 14px 32px -8px rgba(14,163,113,.28);border:1px solid rgba(14,163,113,.15)">
-        <img src="logo.png?v=2" alt="بوابة مدرستي" style="width:100%;height:100%;object-fit:contain;border-radius:18px;display:block">
+        <img src="https://raw.githubusercontent.com/obeida00/timetable-update/main/logo.png?v=233" onerror="this.onerror=null;this.src='logo.png?v=2'" alt="بوابة مدرستي" style="width:100%;height:100%;object-fit:contain;border-radius:18px;display:block">
       </div>
       <h1 style="margin:0 0 6px;font-size:1.65rem;font-weight:800;color:#0f172a;letter-spacing:-0.3px">بوابة مدرستي</h1>
       <p style="margin:0;font-size:0.92rem;font-weight:600;color:#0ea371">إدارة الجداول والكادر والطلاب</p>
@@ -8299,7 +8299,7 @@
         <div class="brand-row" role="button" title="تحديث الصفحة (Ctrl+F5)" onclick="hardRefreshApp()"
           style="display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none">
           <div class="emis-logo-badge" style="background:transparent;padding:0;box-shadow:none">
-            <img src="logo.png?v=2" alt="بوابة مدرستي" width="36" height="36" style="width:36px;height:36px;object-fit:contain;border-radius:10px;display:block">
+            <img src="https://raw.githubusercontent.com/obeida00/timetable-update/main/logo.png?v=233" onerror="this.onerror=null;this.src='logo.png?v=2'" alt="بوابة مدرستي" width="36" height="36" style="width:36px;height:36px;object-fit:contain;border-radius:10px;display:block">
           </div>
           <div class="emis-brand-text">
             <h1 class="emis-app-title" style="margin:0;line-height:1.2">بوابة مدرستي</h1>
@@ -8842,10 +8842,12 @@
               <button type="button" class="drop-item" onclick="hideDrops();clearTeachers()" style="color:#dc2626"><span>تفريغ كافة المعلمين</span></button>
             </div>
           </div>
+          <button class="btn w s" type="button" id="tViewToggleBtn" onclick="toggleTeachersViewMode()">عرض: جدول</button>
           <button class="help-btn" type="button" title="تعليمات تبويبة المعلمون" onclick="teacherHelp()">؟</button>
         </div>
       </div>
-      <div class="table-wrap">
+      <div id="tCardsGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px"></div>
+      <div class="table-wrap" id="tTableWrap" hidden>
         <table class="slim tcols">
           <thead>
             <tr>
@@ -9437,7 +9439,7 @@
       <div style="width:100%;position:sticky;top:0;z-index:10;background:rgba(255,255,255,.85);backdrop-filter:blur(20px) saturate(180%);border-bottom:1px solid rgba(15,23,42,.08);padding:10px 20px">
         <div style="max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px">
           <div style="display:flex;align-items:center;gap:10px">
-            <img src="logo.png" alt="بوابة مدرستي" width="36" height="36" style="width:36px;height:36px;border-radius:10px;object-fit:cover">
+            <img src="https://raw.githubusercontent.com/obeida00/timetable-update/main/logo.png?v=233" onerror="this.onerror=null;this.src='logo.png?v=2'" alt="بوابة مدرستي" width="36" height="36" style="width:36px;height:36px;border-radius:10px;object-fit:contain">
             <span style="font-size:1.25rem;font-weight:700;color:#3d9aa8">بوابة مدرستي</span>
           </div>
           <div style="display:flex;align-items:center;gap:8px">
@@ -9450,7 +9452,7 @@
       <!-- Smartble Single Centered Floating Auth Card -->
       <div style="width:min(452px,92vw);margin:28px auto;background:radial-gradient(ellipse 100% 45% at 50% 0%, rgba(14,163,113,.08), transparent 70%),#ffffff;border:1px solid rgba(15,23,42,.08);border-radius:28px;padding:2.2rem 2rem 2.4rem;box-shadow:0 30px 60px -20px rgba(15,23,42,.18),0 10px 25px -10px rgba(15,23,42,.1);position:relative">
         <div style="text-align:center;margin-bottom:22px">
-          <img src="logo.png" alt="بوابة مدرستي" width="56" height="56" style="width:56px;height:56px;border-radius:14px;object-fit:cover;margin:0 auto 10px;display:block;box-shadow:0 8px 20px rgba(14,163,113,.18)">
+          <img src="https://raw.githubusercontent.com/obeida00/timetable-update/main/logo.png?v=233" onerror="this.onerror=null;this.src='logo.png?v=2'" alt="بوابة مدرستي" width="56" height="56" style="width:56px;height:56px;border-radius:14px;object-fit:contain;margin:0 auto 10px;display:block;box-shadow:0 8px 20px rgba(14,163,113,.18)">
           <h1 style="margin:0 0 4px;font-size:1.65rem;font-weight:700;color:#3d9aa8">بوابة مدرستي</h1>
           <p style="margin:0;font-size:.86rem;color:#64748b">سجّل الدخول للوصول إلى جداول وبيانات المدرسة</p>
         </div>
@@ -9702,7 +9704,7 @@
             <p class="db-header-sub" style="margin:2px 0 0">إدارة الحساب وأوقات الدوام والاشتراك والنسخ الاحتياطي</p>
           </div>
         </div>
-        <span class="ver-chip" id="settingsVerChip">الإصدار 2.32</span>
+        <span class="ver-chip" id="settingsVerChip">الإصدار 2.33</span>
       </div>
 
       <div class="no-print" style="display:flex;flex-direction:column;gap:18px">
@@ -9722,7 +9724,7 @@
           </div>
           <div style="background:var(--db-surface-2,#f8fafc);border:1px solid var(--db-line);border-radius:14px;padding:12px 14px">
             <span style="display:block;font-size:.76rem;color:var(--db-text-dim);font-weight:600">إصدار النظام</span>
-            <strong id="setSumVer" style="display:block;font-size:.96rem;color:var(--db-text);margin-top:3px">2.32</strong>
+            <strong id="setSumVer" style="display:block;font-size:.96rem;color:var(--db-text);margin-top:3px">2.33</strong>
           </div>
         </div>
 
@@ -9903,7 +9905,7 @@
               </div>
               <div style="display:flex;flex-direction:column;gap:6px;font-size:.82rem;color:var(--db-text-dim);background:var(--db-surface-2,#f8fafc);border:1px solid var(--db-line);border-radius:10px;padding:10px 12px">
                 <div style="display:flex;justify-content:space-between;gap:8px"><span>واتساب الدعم:</span><strong dir="ltr" style="color:#0ea371">07813332882</strong></div>
-                <div style="display:flex;justify-content:space-between;gap:8px"><span>الإصدار:</span><strong id="setDetVersion" style="color:var(--db-text)">2.32</strong></div>
+                <div style="display:flex;justify-content:space-between;gap:8px"><span>الإصدار:</span><strong id="setDetVersion" style="color:var(--db-text)">2.33</strong></div>
               </div>
               <div class="db-feature-actions">
                 <button type="button" class="db-feature-btn soft-green" onclick="$('devBox').hidden=false">التواصل مع الدعم الفني</button>
@@ -12278,7 +12280,7 @@
     function storageKey() {
       return window._acc ? (KEY + "_" + window._acc) : (KEY + "_guest");
     }
-    const APP_VERSION = "2.32";
+    const APP_VERSION = "2.33";
     const APP_PUBLIC_URL = "https://bmdiq.vercel.app/";
 
     const GUIDE_STEPS = [];
@@ -12758,32 +12760,59 @@
         // تحديث حالة أوقات الدراسة / العطلة (الجمعة والسبت)
         var stPill = document.getElementById("dbStudyStatusPill");
         if (stPill) {
-          var nowD = new Date();
+          var dayIdx = nowD.getDay();
           var dayNames = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
-          var todayName = dayNames[nowD.getDay()];
+          var todayName = dayNames[dayIdx];
           var schoolDays = (db.settings && Array.isArray(db.settings.days) && db.settings.days.length)
             ? db.settings.days
-            : ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس"];
-          var isSchoolDay = schoolDays.indexOf(todayName) >= 0;
+            : [0, 1, 2, 3, 4];
+          var isSchoolDay = schoolDays.some(function (d) { return Number(d) === dayIdx || String(d) === todayName; });
           if (!isSchoolDay) {
             stPill.className = "db-pill";
             stPill.style.cssText = "background:#f8fafc;border-color:rgba(15,23,42,.1);color:#64748b";
             stPill.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>يوم عطلة (' + todayName + ')</span>';
           } else {
             var minsNow = nowD.getHours() * 60 + nowD.getMinutes();
-            var stParts = String((db.settings && db.settings.startTime) || "08:00").split(":");
-            var enParts = String((db.settings && db.settings.endTime) || "13:30").split(":");
+            var stParts = String((db.settings && (db.settings.schoolStartTime || db.settings.startTime)) || "08:00").split(":");
             var startM = (parseInt(stParts[0], 10) || 8) * 60 + (parseInt(stParts[1], 10) || 0);
-            var endM = (parseInt(enParts[0], 10) || 13) * 60 + (parseInt(enParts[1], 10) || 30);
-            if (minsNow >= startM && minsNow <= endM) {
+            var endM = startM + ((+((db.settings && db.settings.periods) || 6)) * (+((db.settings && db.settings.lessonDuration) || 45)));
+            try {
+              if (typeof calcPeriodStarts === "function") {
+                var pArr = calcPeriodStarts(db.settings, (db.settings && db.settings.periods) || 6);
+                if (pArr && pArr.length) {
+                  startM = pArr[0].startM;
+                  endM = pArr[pArr.length - 1].endM;
+                }
+              }
+            } catch (ePs) { }
+            function fmt12Ar(m) {
+              var hh = Math.floor(m / 60) % 24, mm = m % 60;
+              var ap = hh >= 12 ? "م" : "ص";
+              var h12 = hh % 12 || 12;
+              return h12 + ":" + String(mm).padStart(2, "0") + " " + ap;
+            }
+            function fmtRemAr(diff) {
+              var h = Math.floor(diff / 60), m = diff % 60;
+              if (h > 0 && m > 0) return h + " س و" + m + " د";
+              if (h > 0) return h + " ساعة";
+              return m + " دقيقة";
+            }
+            if (minsNow < startM) {
+              stPill.className = "db-pill";
+              stPill.style.cssText = "background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8";
+              stPill.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>باقي ' + fmtRemAr(startM - minsNow) + ' لبدء الدوام (' + fmt12Ar(startM) + ')</span>';
+            } else if (minsNow >= startM && minsNow <= endM) {
               stPill.className = "db-pill is-live";
               stPill.style.cssText = "";
-              stPill.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>داخل أوقات الدراسة</span>';
+              stPill.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>داخل أوقات الدراسة · ينتهي ' + fmt12Ar(endM) + ' (باقي ' + fmtRemAr(endM - minsNow) + ')</span>';
             } else {
               stPill.className = "db-pill";
               stPill.style.cssText = "background:#f8fafc;border-color:rgba(15,23,42,.1);color:#64748b";
-              stPill.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span>خارج أوقات الدراسة</span>';
+              stPill.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span>انتهى الدوام (' + fmt12Ar(endM) + ') · يبدأ ' + fmt12Ar(startM) + '</span>';
             }
+          }
+          if (!window._studyPillTimer) {
+            window._studyPillTimer = setInterval(function () { try { if (typeof updateEMISHomeStats === "function") updateEMISHomeStats(); } catch (eT) { } }, 60000);
           }
         }
         var barEl = document.getElementById("dbSetupBar");
@@ -14025,13 +14054,63 @@
         return arCmp(a.name, b.name);
       });
 
+      const viewMode = window._teachersViewMode || (localStorage.getItem("tt_teachers_view") || "cards");
+      window._teachersViewMode = viewMode;
+      const cardsEl = $("tCardsGrid");
+      const wrapEl = $("tTableWrap");
+      const toggleBtn = $("tViewToggleBtn");
+      if (toggleBtn) toggleBtn.textContent = (viewMode === "cards") ? "عرض: جدول" : "عرض: بطاقات";
+      if (cardsEl) {
+        cardsEl.hidden = (viewMode !== "cards");
+        cardsEl.style.display = (viewMode === "cards") ? "grid" : "none";
+      }
+      if (wrapEl) {
+        wrapEl.hidden = (viewMode === "cards");
+        wrapEl.style.display = (viewMode === "cards") ? "none" : "block";
+      }
+
       const tb = $("tBody");
       if (!tb) return;
 
       if (!list.length) {
         tb.innerHTML = '<tr><td colspan="11" class="muted" style="text-align:center;padding:24px">لا يوجد معلمون مطابقون للبحث</td></tr>';
+        if (cardsEl) cardsEl.innerHTML = '<div class="muted" style="grid-column:1/-1;text-align:center;padding:28px;background:var(--db-surface-2,#f8fafc);border:1px solid var(--db-line);border-radius:14px">لا يوجد معلمون مطابقون للبحث</div>';
         syncTeacherSel();
         return;
+      }
+
+      if (cardsEl && viewMode === "cards") {
+        cardsEl.innerHTML = list.map((t, i) => {
+          const isSel = selectedTeacherIds.has(t.id);
+          const offs = teacherOffDays(t);
+          const offText = offs.length ? offs.map(dayName).join("، ") : "—";
+          const specTxt = t.spec2 || t.specialty || "بدون اختصاص";
+          const initCh = String(t.name || "م").trim().charAt(0) || "م";
+          const isLv = !!t.leave;
+          return `<div class="db-feature-card tcard ${isSel ? 'sel' : ''}" data-tid="${t.id}" style="${isSel ? 'border-color:#0ea371;box-shadow:0 0 0 2px rgba(14,163,113,.15);' : ''}">
+            <div class="db-feature-head" style="justify-content:space-between;align-items:flex-start">
+              <div style="display:flex;align-items:center;gap:10px;min-width:0">
+                <div class="db-feature-ico" style="background:#ecfdf5;color:#0ea371;font-weight:800;font-size:.98rem;flex-shrink:0">${esc(initCh)}</div>
+                <div style="min-width:0">
+                  <div class="db-feature-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t.name)}</div>
+                  <div class="db-feature-sub">${esc(specTxt)}${isLv ? ' · <span style="color:#d97706;font-weight:700">مجاز</span>' : ''}</div>
+                </div>
+              </div>
+              <input type="checkbox" class="row-chk tch-chk" data-tid="${t.id}" ${isSel ? 'checked' : ''} onchange="toggleTeacherCheck('${t.id}', this.checked, event)" title="تحديد">
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;font-size:.8rem;color:var(--db-text-dim);background:var(--db-surface-2,#f8fafc);border:1px solid var(--db-line);border-radius:10px;padding:9px 11px">
+              <div>الوظيفة: <strong style="color:var(--db-text)">${esc(t.job || "—")}</strong></div>
+              <div>الشهادة: <strong style="color:var(--db-text)">${esc(t.cert || "—")}</strong></div>
+              <div>الهاتف: <strong dir="ltr" style="color:var(--db-text);font-family:monospace">${esc(t.phone || "—")}</strong></div>
+              <div>الأوف: <strong style="color:${offs.length ? '#d97706' : 'var(--db-text)'}">${esc(offText)}</strong></div>
+            </div>
+            <div class="db-feature-actions">
+              <button type="button" class="db-feature-btn soft-green" onclick="editTeacher('${t.id}')">تعديل</button>
+              <button type="button" class="db-feature-btn" onclick="window._tSel='${t.id}';openSelectedTeacherCard()">بطاقة</button>
+              <button type="button" class="db-feature-btn" style="color:#dc2626" onclick="delTeacher('${t.id}')">حذف</button>
+            </div>
+          </div>`;
+        }).join('');
       }
 
       tb.innerHTML = list.map((t, i) => {
@@ -14059,13 +14138,25 @@
       try { if (window.updateEMISHomeStats) window.updateEMISHomeStats(); } catch (e) { }
     }
 
+    window.toggleTeachersViewMode = function () {
+      var cur = window._teachersViewMode || (localStorage.getItem("tt_teachers_view") || "cards");
+      var next = (cur === "cards") ? "table" : "cards";
+      window._teachersViewMode = next;
+      try { localStorage.setItem("tt_teachers_view", next); } catch (e) { }
+      renderTeachers();
+    };
+
     function syncTeacherSel() {
       const count = selectedTeacherIds.size;
-      document.querySelectorAll("#tBody tr.trow").forEach(function (tr) {
-        const tid = tr.dataset.tid;
+      document.querySelectorAll("#tBody tr.trow, #tCardsGrid .tcard").forEach(function (el) {
+        const tid = el.dataset.tid;
         const isChecked = selectedTeacherIds.has(tid);
-        if (isChecked) tr.classList.add("sel"); else tr.classList.remove("sel");
-        const chk = tr.querySelector(".tch-chk");
+        if (isChecked) el.classList.add("sel"); else el.classList.remove("sel");
+        if (el.classList.contains("tcard")) {
+          el.style.borderColor = isChecked ? "#0ea371" : "";
+          el.style.boxShadow = isChecked ? "0 0 0 2px rgba(14,163,113,.15)" : "";
+        }
+        const chk = el.querySelector(".tch-chk");
         if (chk) chk.checked = isChecked;
       });
 
@@ -19711,10 +19802,16 @@ ${mgr ? `<br><table cellpadding="0" cellspacing="0"><tr><td colspan="18" style="
             showBanner = true;
             if (txtEl) txtEl.textContent = "انتهت مدة اشتراكك الحالية";
             if (lnkEl) lnkEl.textContent = "اضغط هنا لتفعيل اشتراكك";
-          } else if (s && (s.mode === "paid" || s.mode === "shared") && s.ok && Number(s.days || 0) <= 14) {
+          } else if (s && (s.mode === "paid" || s.mode === "shared") && s.ok) {
             showBanner = true;
-            if (txtEl) txtEl.textContent = "اشتراكك ينتهي قريباً في " + (untilNice || ("خلال " + (s.days || 0) + " يوم"));
-            if (lnkEl) lnkEl.textContent = "اضغط هنا لتجديد اشتراكك";
+            var daysN = Number(s.days || 0);
+            if (daysN <= 14) {
+              if (txtEl) txtEl.textContent = "اشتراكك ينتهي قريباً في " + (untilNice || ("خلال " + daysN + " يوم"));
+              if (lnkEl) lnkEl.textContent = "اضغط هنا لتجديد اشتراكك";
+            } else {
+              if (txtEl) txtEl.textContent = "اشتراكك مفعّل" + (s.mode === "shared" ? " (حساب مشترك)" : "") + " — ينتهي في " + (untilNice || "") + " (باقي " + daysN + " يوم)";
+              if (lnkEl) lnkEl.textContent = "عرض تفاصيل الاشتراك";
+            }
           }
           sb.hidden = !showBanner;
           sb.style.setProperty("display", showBanner ? "flex" : "none", "important");
