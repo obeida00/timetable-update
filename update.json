@@ -1,7 +1,7 @@
 {
     "index": "https://raw.githubusercontent.com/obeida00/timetable-update/main/index.html",
     "mobileBundle": "https://raw.githubusercontent.com/obeida00/timetable-update/main/mobile_bundle.zip",
-    "version": "2.32",
+    "version": "2.33",
     "force": true,
-    "notes": "تحديث 2.32: الواجهة الحديثة الموحدة بالكامل، الشعار الجديد، تحسين لوحة الإعدادات والاشتراك، ومنع استرجاع المحذوفات أثناء المزامنة."
+    "notes": "تحديث 2.33: عرض المعلمين بالبطاقات، إصلاح شريط أوقات الدوام الفعلي (العد التنازلي للبدء والانتهاء)، إظهار شريط معلومات الاشتراك، وتحديث الشعار في الشريط العلوي."
 }
