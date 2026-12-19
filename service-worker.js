@@ -1,6 +1,7 @@
-const CACHE_NAME = 'madrasati-cache-v35';
+const CACHE_NAME = 'madrasati-cache-v37';
 const urlsToCache = [
   '/',
+  '/index.html',
   '/manifest.json',
   '/privacy.html',
   '/logo.png',
@@ -11,9 +12,11 @@ self.addEventListener('install', event => {
   self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME).then(cache => {
-      return cache.addAll(urlsToCache).catch(err => {
-        console.warn('Cache addAll warning:', err);
-      });
+      return Promise.all(
+        urlsToCache.map(u => cache.add(u).catch(err => {
+          console.warn('Cache add warning:', u, err);
+        }))
+      );
     })
   );
 });
@@ -34,20 +37,22 @@ self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
 
-  // APIs and auth do not cache
+  // Only handle same-origin requests; never cache APIs/auth
+  if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/auth/')) {
     return;
   }
 
   // Network First with Fallback to Cache for Navigation/Documents
-  if (event.request.mode === 'navigate' || event.request.destination === 'document' || url.pathname === '/app' || url.pathname === '/') {
+  if (event.request.mode === 'navigate' || event.request.destination === 'document' || url.pathname === '/app' || url.pathname === '/' || url.pathname === '/index.html') {
     event.respondWith(
       fetch(event.request)
         .then(networkResponse => {
           if (networkResponse && networkResponse.status === 200) {
             const respClone = networkResponse.clone();
             caches.open(CACHE_NAME).then(cache => {
-              // Always keep clean '/app' cached as master fallback
+              cache.put('/', respClone.clone());
+              cache.put('/index.html', respClone.clone());
               cache.put('/app', respClone);
               try { cache.put(event.request, networkResponse.clone()); } catch(e){}
             });
@@ -55,23 +60,35 @@ self.addEventListener('fetch', event => {
           return networkResponse;
         })
         .catch(async () => {
-          // OFFLINE: Match exact or fallback to clean /app or /
           const cached = await caches.match(event.request, { ignoreSearch: true });
           if (cached) return cached;
-          const appCached = await caches.match('/app');
-          if (appCached) return appCached;
+          const idxCached = await caches.match('/index.html');
+          if (idxCached) return idxCached;
           const rootCached = await caches.match('/');
           if (rootCached) return rootCached;
-          return null;
+          const appCached = await caches.match('/app');
+          if (appCached) return appCached;
+          return new Response('<!DOCTYPE html><html lang="ar" dir="rtl"><meta charset="UTF-8"><body style="font-family:sans-serif;text-align:center;padding:40px"><h3>لا يوجد اتصال بالإنترنت</h3><p>افتح الصفحة مرة واحدة مع الإنترنت لحفظها للعمل أوفلاين.</p></body></html>', {
+            status: 503,
+            headers: { 'Content-Type': 'text/html; charset=utf-8' }
+          });
         })
     );
     return;
   }
 
-  // Cache First with Network Fallback for assets (icons, images, manifest, css, js)
+  // Cache First with Network Fallback for same-origin assets
   event.respondWith(
     caches.match(event.request, { ignoreSearch: true }).then(cachedResponse => {
-      const fetchPromise = fetch(event.request)
+      if (cachedResponse) {
+        fetch(event.request).then(networkResponse => {
+          if (networkResponse && networkResponse.status === 200) {
+            caches.open(CACHE_NAME).then(cache => cache.put(event.request, networkResponse));
+          }
+        }).catch(() => {});
+        return cachedResponse;
+      }
+      return fetch(event.request)
         .then(networkResponse => {
           if (networkResponse && networkResponse.status === 200) {
             const respClone = networkResponse.clone();
@@ -79,9 +96,7 @@ self.addEventListener('fetch', event => {
           }
           return networkResponse;
         })
-        .catch(() => cachedResponse || null);
-
-      return cachedResponse || fetchPromise;
+        .catch(() => new Response('', { status: 504 }));
     })
   );
 });
