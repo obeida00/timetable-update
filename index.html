@@ -7688,12 +7688,16 @@
       nav.tabs {
         display: none !important;
       }
-      nav.tabs.mob-open {
+      html.is-phone-app nav.tabs.mob-open,
+      nav.tabs.mob-open,
+      #navbarSide.mob-open {
         display: flex !important;
         position: fixed !important;
         top: 64px !important;
         right: 0 !important;
-        z-index: 999 !important;
+        height: calc(100vh - 64px) !important;
+        max-height: calc(100vh - 64px) !important;
+        z-index: 9999 !important;
         box-shadow: var(--db-shadow-lg) !important;
       }
       .db-main {
@@ -7812,6 +7816,118 @@
       background: transparent !important;
     }
 
+    .db-acc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    details.db-acc {
+      background: var(--db-surface, #fff);
+      border: 1px solid var(--db-line);
+      border-radius: 14px;
+      overflow: hidden;
+      transition: border-color .18s ease, box-shadow .18s ease;
+    }
+
+    details.db-acc[open] {
+      border-color: rgba(14, 163, 113, .4);
+      box-shadow: 0 6px 18px -6px rgba(15, 23, 42, .08);
+    }
+
+    details.db-acc > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      user-select: none;
+      transition: background .15s ease;
+    }
+
+    details.db-acc > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.db-acc > summary:hover {
+      background: var(--db-surface-2, #f8fafc);
+    }
+
+    .db-acc-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .db-acc-ico {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .db-acc-title {
+      font-size: .95rem;
+      font-weight: 700;
+      color: var(--db-text);
+    }
+
+    .db-acc-sub {
+      font-size: .78rem;
+      color: var(--db-text-dim);
+      margin-top: 2px;
+    }
+
+    .db-acc-chevron {
+      color: var(--db-text-muted);
+      transition: transform .2s ease;
+      flex-shrink: 0;
+    }
+
+    details.db-acc[open] .db-acc-chevron {
+      transform: rotate(180deg);
+      color: #0ea371;
+    }
+
+    .db-acc-body {
+      padding: 0 16px 16px;
+      border-top: 1px solid var(--db-line);
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-top: 14px;
+    }
+
+    .db-acc-kv-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 8px;
+    }
+
+    .db-acc-kv {
+      background: var(--db-surface-2, #f8fafc);
+      border: 1px solid var(--db-line);
+      border-radius: 10px;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: .82rem;
+      color: var(--db-text-dim);
+    }
+
+    .db-acc-kv strong {
+      color: var(--db-text);
+    }
+
     .db-main .ver-chip,
     #settingsVerChip {
       background: #ecfdf5 !important;
@@ -7892,6 +8008,113 @@
       font-weight: 600 !important;
       color: var(--db-text-dim) !important;
       margin: 0 !important;
+    }
+
+    @media (max-width: 640px) {
+      html, body {
+        overflow-x: hidden !important;
+      }
+      header.top.emis-header {
+        padding: 0 12px !important;
+      }
+      #topDatePill {
+        display: none !important;
+      }
+      .emis-app-title {
+        font-size: 1.06rem !important;
+      }
+      .db-main .toolbar {
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+        padding: 10px !important;
+      }
+      .db-main .toolbar > div {
+        display: contents !important;
+      }
+      .db-main .toolbar .btn.g,
+      .db-main .toolbar label.search {
+        flex: 1 1 100% !important;
+        max-width: 100% !important;
+        width: 100% !important;
+      }
+      .db-main .toolbar label.sort {
+        flex: 1 1 calc(50% - 4px) !important;
+        min-width: 130px !important;
+      }
+      .db-main .toolbar label.sort select {
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+      .db-main .toolbar .btn:not(.g),
+      .db-main .toolbar .drop,
+      .db-main .toolbar .help-btn {
+        width: auto !important;
+        flex: 0 1 auto !important;
+        min-height: 36px !important;
+        padding: 6px 12px !important;
+        font-size: .8rem !important;
+      }
+      .db-main .sheet-head {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 6px 10px !important;
+        padding: 10px 14px !important;
+      }
+      .db-main .sheet-head .school {
+        flex: 1 1 100% !important;
+        font-size: .96rem !important;
+        white-space: normal !important;
+      }
+      .db-main .sheet-head .title {
+        font-size: .92rem !important;
+      }
+      .db-main .sheet-head .day {
+        font-size: .86rem !important;
+      }
+      .db-main .sheet-foot {
+        flex-wrap: wrap !important;
+        gap: 6px !important;
+        font-size: .8rem !important;
+      }
+    }
+
+    @media (min-width: 960px) {
+      #tBar.toolbar,
+      #sBar.toolbar,
+      #studBar.toolbar,
+      #cBar.toolbar {
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        gap: 6px !important;
+      }
+      #tBar > div,
+      #sBar > div,
+      #studBar > div {
+        display: contents !important;
+      }
+      #tBar .btn,
+      #sBar .btn,
+      #studBar .btn,
+      #cBar .btn {
+        white-space: nowrap !important;
+        flex-shrink: 0 !important;
+      }
+      #tBar label.search,
+      #sBar label.search,
+      #studBar label.search {
+        min-width: 140px !important;
+        max-width: 185px !important;
+        flex-shrink: 1 !important;
+      }
+      #tBar label.sort select,
+      #sBar label.sort select,
+      #studBar label.sort select {
+        width: auto !important;
+        max-width: 165px !important;
+        min-width: 0 !important;
+      }
     }
 
     .db-main .table-wrap {
@@ -8811,7 +9034,7 @@
           </button>
           <label class="search" style="min-width:190px;max-width:260px"><input id="tFilter" style="width:100%" placeholder="بحث بالاسم، الاختصاص، الهاتف..." oninput="tFilterInput()"></label>
           <label class="sort">
-            <select id="tSort" class="wide" onchange="renderTeachers()">
+            <select id="tSort" onchange="renderTeachers()">
               <option value="name">الترتيب: الاسم أبجدياً</option>
               <option value="spec">الترتيب: الاختصاص</option>
               <option value="job">الترتيب: العنوان الوظيفي</option>
@@ -8988,11 +9211,13 @@
               <button type="button" class="drop-item" onclick="hideDrops();clearSubjects()" style="color:#dc2626"><span>تفريغ كافة المواد</span></button>
             </div>
           </div>
+          <button class="btn w s" type="button" id="sViewToggleBtn" onclick="toggleSubjectsViewMode()">عرض: جدول</button>
           <button class="help-btn" type="button" title="تعليمات تبويبة المواد والنصاب" onclick="subjectHelp()">؟</button>
         </div>
       </div>
       <div id="sSum"></div>
-      <div class="table-wrap">
+      <div id="sCardsGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:10px"></div>
+      <div class="table-wrap" id="sTableWrap" hidden>
         <table class="slim">
           <thead>
             <tr>
@@ -9704,7 +9929,7 @@
             <p class="db-header-sub" style="margin:2px 0 0">إدارة الحساب وأوقات الدوام والاشتراك والنسخ الاحتياطي</p>
           </div>
         </div>
-        <span class="ver-chip" id="settingsVerChip">الإصدار 2.33</span>
+        <span class="ver-chip" id="settingsVerChip">الإصدار 2.34</span>
       </div>
 
       <div class="no-print" style="display:flex;flex-direction:column;gap:18px">
@@ -9724,194 +9949,176 @@
           </div>
           <div style="background:var(--db-surface-2,#f8fafc);border:1px solid var(--db-line);border-radius:14px;padding:12px 14px">
             <span style="display:block;font-size:.76rem;color:var(--db-text-dim);font-weight:600">إصدار النظام</span>
-            <strong id="setSumVer" style="display:block;font-size:.96rem;color:var(--db-text);margin-top:3px">2.33</strong>
+            <strong id="setSumVer" style="display:block;font-size:.96rem;color:var(--db-text);margin-top:3px">2.34</strong>
           </div>
         </div>
 
-        <!-- 2. الحساب، المدرسة، والدوام -->
-        <div>
-          <div class="db-section-label" style="margin-bottom:10px">الحساب، المدرسة، والدوام</div>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px">
-            <!-- بطاقة الملف الشخصي -->
-            <div class="db-feature-card">
-              <div class="db-feature-head">
-                <div class="db-feature-ico" style="background:#ecfdf5;color:#0ea371">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                </div>
+        <!-- 2. القوائم المنسدلة المنظمة للإعدادات -->
+        <div class="db-acc-list">
+          <!-- 1. الملف الشخصي والحساب -->
+          <details class="db-acc" open>
+            <summary>
+              <div class="db-acc-head">
+                <span class="db-acc-ico" style="background:#ecfdf5;color:#0ea371">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                </span>
                 <div>
-                  <div class="db-feature-title">الملف الشخصي والحساب</div>
-                  <div class="db-feature-sub">بيانات المستخدم المسجّل</div>
+                  <div class="db-acc-title">الملف الشخصي والحساب</div>
+                  <div class="db-acc-sub">الاسم، رقم الحساب، الدور، والبريد الإلكتروني</div>
                 </div>
               </div>
-              <div style="display:flex;flex-direction:column;gap:6px;font-size:.82rem;color:var(--db-text-dim);background:var(--db-surface-2,#f8fafc);border:1px solid var(--db-line);border-radius:10px;padding:10px 12px">
-                <div style="display:flex;justify-content:space-between;gap:8px"><span>الاسم:</span><strong id="setDetUserName" style="color:var(--db-text)">—</strong></div>
-                <div style="display:flex;justify-content:space-between;gap:8px"><span>رقم الحساب:</span><strong id="setDetUserPhone" dir="ltr" style="color:var(--db-text)">—</strong></div>
-                <div style="display:flex;justify-content:space-between;gap:8px"><span>الدور:</span><strong id="setDetUserRole" style="color:#0ea371">—</strong></div>
-                <div style="display:flex;justify-content:space-between;gap:8px"><span>البريد:</span><strong id="setDetUserEmail" dir="ltr" style="color:var(--db-text)">—</strong></div>
+              <svg class="db-acc-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div class="db-acc-body">
+              <div class="db-acc-kv-grid">
+                <div class="db-acc-kv"><span>الاسم:</span><strong id="setDetUserName">—</strong></div>
+                <div class="db-acc-kv"><span>رقم الحساب:</span><strong id="setDetUserPhone" dir="ltr">—</strong></div>
+                <div class="db-acc-kv"><span>الدور:</span><strong id="setDetUserRole" style="color:#0ea371">—</strong></div>
+                <div class="db-acc-kv"><span>البريد:</span><strong id="setDetUserEmail" dir="ltr">—</strong></div>
               </div>
-              <div class="db-feature-actions">
-                <button type="button" class="db-feature-btn soft-green" onclick="openProfileSection('tabProfile')">تعديل الملف الشخصي</button>
-                <button type="button" class="db-feature-btn" onclick="doLogout()">تسجيل الخروج</button>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn g s" onclick="openProfileSection('tabProfile')">تعديل الملف الشخصي</button>
+                <button type="button" class="btn w s" onclick="doLogout()">تسجيل الخروج</button>
               </div>
             </div>
+          </details>
 
-            <!-- بطاقة بيانات المدرسة والدوام -->
-            <div class="db-feature-card">
-              <div class="db-feature-head">
-                <div class="db-feature-ico" style="background:#e0f2fe;color:#0891b2">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/></svg>
-                </div>
+          <!-- 2. بيانات المدرسة والدوام -->
+          <details class="db-acc">
+            <summary>
+              <div class="db-acc-head">
+                <span class="db-acc-ico" style="background:#e0f2fe;color:#0891b2">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/></svg>
+                </span>
                 <div>
-                  <div class="db-feature-title">بيانات المدرسة والدوام</div>
-                  <div class="db-feature-sub">الإدارة، الأيام، والحصص</div>
+                  <div class="db-acc-title">بيانات المدرسة وأوقات الدوام</div>
+                  <div class="db-acc-sub">اسم المدرسة، المدير، أيام الدوام، وعدد الحصص والتوقيت</div>
                 </div>
               </div>
-              <div style="display:flex;flex-direction:column;gap:6px;font-size:.82rem;color:var(--db-text-dim);background:var(--db-surface-2,#f8fafc);border:1px solid var(--db-line);border-radius:10px;padding:10px 12px">
-                <div style="display:flex;justify-content:space-between;gap:8px"><span>اسم المدرسة:</span><strong id="setDetSchoolName" style="color:var(--db-text)">—</strong></div>
-                <div style="display:flex;justify-content:space-between;gap:8px"><span>المدير:</span><strong id="setDetManager" style="color:var(--db-text)">—</strong></div>
-                <div style="display:flex;justify-content:space-between;gap:8px"><span>أيام الدوام:</span><strong id="setDetDays" style="color:var(--db-text);text-align:left">—</strong></div>
-                <div style="display:flex;justify-content:space-between;gap:8px"><span>الحصص والتوقيت:</span><strong id="setDetPeriods" style="color:var(--db-text)">—</strong></div>
+              <svg class="db-acc-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div class="db-acc-body">
+              <div class="db-acc-kv-grid">
+                <div class="db-acc-kv"><span>اسم المدرسة:</span><strong id="setDetSchoolName">—</strong></div>
+                <div class="db-acc-kv"><span>المدير:</span><strong id="setDetManager">—</strong></div>
+                <div class="db-acc-kv"><span>أيام الدوام:</span><strong id="setDetDays">—</strong></div>
+                <div class="db-acc-kv"><span>الحصص والتوقيت:</span><strong id="setDetPeriods">—</strong></div>
               </div>
-              <div class="db-feature-actions">
-                <button type="button" class="db-feature-btn soft-green" onclick="openProfileSection('tabSchoolInfo')">تعديل المدرسة والدوام</button>
-                <button type="button" class="db-feature-btn" onclick="openDaysBox()">أيام الدوام</button>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn g s" onclick="openProfileSection('tabSchoolInfo')">تعديل المدرسة والدوام</button>
+                <button type="button" class="btn w s" onclick="openDaysBox()">ضبط أيام الدوام</button>
               </div>
             </div>
+          </details>
 
-            <!-- بطاقة المعاونين والصلاحيات -->
-            <div class="db-feature-card">
-              <div class="db-feature-head">
-                <div class="db-feature-ico" style="background:#f5f3ff;color:#7c3aed">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-                </div>
+          <!-- 3. المعاونون والصلاحيات -->
+          <details class="db-acc">
+            <summary>
+              <div class="db-acc-head">
+                <span class="db-acc-ico" style="background:#f5f3ff;color:#7c3aed">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                </span>
                 <div>
-                  <div class="db-feature-title">المعاونون والصلاحيات</div>
-                  <div class="db-feature-sub">مشاركة المدرسة وإدارة الفريق</div>
+                  <div class="db-acc-title">المعاونون والصلاحيات</div>
+                  <div class="db-acc-sub">رمز مشاركة المدرسة وإدارة فريق العمل والأدوار</div>
                 </div>
               </div>
-              <div style="display:flex;flex-direction:column;gap:6px;font-size:.82rem;color:var(--db-text-dim);background:var(--db-surface-2,#f8fafc);border:1px solid var(--db-line);border-radius:10px;padding:10px 12px">
-                <div style="display:flex;justify-content:space-between;gap:8px"><span>رمز المشاركة:</span><strong id="setDetSchoolCode" dir="ltr" style="color:#0891b2">—</strong></div>
-                <div style="display:flex;justify-content:space-between;gap:8px"><span>عدد الأعضاء:</span><strong id="setDetTeamCount" style="color:var(--db-text)">—</strong></div>
-                <div style="display:flex;justify-content:space-between;gap:8px"><span>المزامنة التلقائية:</span><strong style="color:#0ea371">مفعّلة</strong></div>
+              <svg class="db-acc-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div class="db-acc-body">
+              <div class="db-acc-kv-grid">
+                <div class="db-acc-kv"><span>رمز المشاركة:</span><strong id="setDetSchoolCode" dir="ltr" style="color:#0891b2">—</strong></div>
+                <div class="db-acc-kv"><span>عدد الأعضاء:</span><strong id="setDetTeamCount">—</strong></div>
+                <div class="db-acc-kv"><span>المزامنة التلقائية:</span><strong style="color:#0ea371">مفعّلة</strong></div>
               </div>
-              <div class="db-feature-actions">
-                <button type="button" class="db-feature-btn soft-green" onclick="openProfileSection('tabTeam')">إدارة المعاونين والصلاحيات</button>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn g s" onclick="openProfileSection('tabTeam')">إدارة المعاونين والصلاحيات</button>
               </div>
             </div>
-          </div>
-        </div>
+          </details>
 
-        <!-- 3. الاشتراك، المزامنة، والمنصة -->
-        <div>
-          <div class="db-section-label" style="margin-bottom:10px">الاشتراك، المزامنة، وتطبيق المعلمين</div>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px">
-            <!-- بطاقة الاشتراك -->
-            <div class="db-feature-card">
-              <div class="db-feature-head">
-                <div class="db-feature-ico" style="background:#fffbeb;color:#d97706">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
-                </div>
+          <!-- 4. الاشتراك والباقة -->
+          <details class="db-acc">
+            <summary>
+              <div class="db-acc-head">
+                <span class="db-acc-ico" style="background:#fffbeb;color:#d97706">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                </span>
                 <div>
-                  <div class="db-feature-title">الاشتراك والباقة</div>
-                  <div class="db-feature-sub">متابعة الصلاحية والتجديد</div>
+                  <div class="db-acc-title">الاشتراك والباقة</div>
+                  <div class="db-acc-sub">حالة الاشتراك، تاريخ الانتهاء، والتجديد</div>
                 </div>
               </div>
-              <div style="display:flex;flex-direction:column;gap:6px;font-size:.82rem;color:var(--db-text-dim);background:var(--db-surface-2,#f8fafc);border:1px solid var(--db-line);border-radius:10px;padding:10px 12px">
-                <div style="display:flex;justify-content:space-between;gap:8px"><span>نوع الخطة:</span><strong id="setDetSubMode" style="color:var(--db-text)">—</strong></div>
-                <div style="display:flex;justify-content:space-between;gap:8px"><span>صالح حتى:</span><strong id="setDetSubUntil" dir="ltr" style="color:var(--db-text)">—</strong></div>
-                <div style="display:flex;justify-content:space-between;gap:8px"><span>الأيام المتبقية:</span><strong id="setDetSubDays" style="color:#0ea371">—</strong></div>
+              <svg class="db-acc-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div class="db-acc-body">
+              <div class="db-acc-kv-grid">
+                <div class="db-acc-kv"><span>نوع الخطة:</span><strong id="setDetSubMode">—</strong></div>
+                <div class="db-acc-kv"><span>صالح حتى:</span><strong id="setDetSubUntil" dir="ltr">—</strong></div>
+                <div class="db-acc-kv"><span>الأيام المتبقية:</span><strong id="setDetSubDays" style="color:#0ea371">—</strong></div>
               </div>
-              <div class="db-feature-actions">
-                <button type="button" class="db-feature-btn soft-green" onclick="openSubInfoOrPayment()">باقات الاشتراك</button>
-                <button type="button" class="db-feature-btn" onclick="refreshSubStatusFromCloud()">تحديث الحالة</button>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn g s" onclick="openSubInfoOrPayment()">باقات الاشتراك</button>
+                <button type="button" class="btn w s" onclick="refreshSubStatusFromCloud()">تحديث الحالة</button>
               </div>
             </div>
+          </details>
 
-            <!-- بطاقة روابط وتطبيق المعلمين -->
-            <div class="db-feature-card">
-              <div class="db-feature-head">
-                <div class="db-feature-ico" style="background:#ecfdf5;color:#0ea371">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-                </div>
+          <!-- 5. المزامنة، الهاتف، وروابط المعلمين -->
+          <details class="db-acc">
+            <summary>
+              <div class="db-acc-head">
+                <span class="db-acc-ico" style="background:#f0fdfa;color:#0d9488">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                </span>
                 <div>
-                  <div class="db-feature-title">تطبيق الهاتف والمزامنة</div>
-                  <div class="db-feature-sub">فتح النظام على الموبايل والمزامنة</div>
+                  <div class="db-acc-title">المزامنة، تطبيق الهاتف، وروابط المعلمين</div>
+                  <div class="db-acc-sub">المزامنة السحابية الفورية، باركود الهاتف، ومشاركة الجداول</div>
                 </div>
               </div>
-              <div style="font-size:.82rem;color:var(--db-text-dim);line-height:1.65;background:var(--db-surface-2,#f8fafc);border:1px solid var(--db-line);border-radius:10px;padding:10px 12px">
-                امسح باركود الهاتف لفتح النظام مباشرةً على الجوال، أو قم بمزامنة جميع الجداول والبيانات سحابياً فوراً.
+              <svg class="db-acc-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div class="db-acc-body">
+              <div style="font-size:.83rem;color:var(--db-text-dim);line-height:1.65">
+                قم بمزامنة البيانات سحابياً بين جميع الأجهزة، أو افتح النظام عبر الهاتف بالباركود، أو أدر روابط المعلمين وإشعارات الحصص.
               </div>
-              <div class="db-feature-actions">
-                <button type="button" class="db-feature-btn soft-green" onclick="syncToCloudNow(true)">مزامنة الآن</button>
-                <button type="button" class="db-feature-btn" onclick="$('mobileQrModal').hidden=false">باركود الهاتف</button>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn g s" onclick="syncToCloudNow(true)">مزامنة سحابية الآن</button>
+                <button type="button" class="btn w s" onclick="$('mobileQrModal').hidden=false">باركود الهاتف</button>
+                <button type="button" class="btn w s" onclick="showTab('waBot')">روابط وتطبيق المعلمين</button>
               </div>
             </div>
+          </details>
 
-            <!-- بطاقة روابط المعلمين -->
-            <div class="db-feature-card">
-              <div class="db-feature-head">
-                <div class="db-feature-ico" style="background:#e0f2fe;color:#0891b2">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-                </div>
+          <!-- 6. النسخ الاحتياطي والدعم الفني -->
+          <details class="db-acc">
+            <summary>
+              <div class="db-acc-head">
+                <span class="db-acc-ico" style="background:#fdf2f8;color:#db2777">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                </span>
                 <div>
-                  <div class="db-feature-title">روابط وتطبيق المعلمين</div>
-                  <div class="db-feature-sub">مشاركة الجدول وإشعارات الحصص</div>
+                  <div class="db-acc-title">النسخ الاحتياطي، التحديثات، والدعم الفني</div>
+                  <div class="db-acc-sub">حفظ واسترداد البيانات والتواصل المباشر مع المطور</div>
                 </div>
               </div>
-              <div style="font-size:.82rem;color:var(--db-text-dim);line-height:1.65;background:var(--db-surface-2,#f8fafc);border:1px solid var(--db-line);border-radius:10px;padding:10px 12px">
-                توليد روابط خاصة لكل معلم والتحكم بصلاحية العرض (الجدول الكامل أو الدرس القادم فقط) وإرسال التنبيهات.
+              <svg class="db-acc-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div class="db-acc-body">
+              <div class="db-acc-kv-grid">
+                <div class="db-acc-kv"><span>الصفوف:</span><strong id="setDetClassesCount">0</strong></div>
+                <div class="db-acc-kv"><span>المعلمون:</span><strong id="setDetTeachersCount">0</strong></div>
+                <div class="db-acc-kv"><span>الطلاب:</span><strong id="setDetStudentsCount">0</strong></div>
+                <div class="db-acc-kv"><span>المواد:</span><strong id="setDetSubjectsCount">0</strong></div>
+                <div class="db-acc-kv"><span>واتساب الدعم:</span><strong dir="ltr" style="color:#0ea371">07813332882</strong></div>
+                <div class="db-acc-kv"><span>الإصدار:</span><strong id="setDetVersion">2.34</strong></div>
               </div>
-              <div class="db-feature-actions">
-                <button type="button" class="db-feature-btn soft-green" onclick="showTab('waBot')">فتح روابط المعلمين</button>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn g s" onclick="openSet('setData')">النسخ الاحتياطي والاسترداد</button>
+                <button type="button" class="btn w s" onclick="$('devBox').hidden=false">التواصل مع الدعم الفني</button>
               </div>
             </div>
-          </div>
-        </div>
-
-        <!-- 4. النسخ الاحتياطي والدعم الفني -->
-        <div>
-          <div class="db-section-label" style="margin-bottom:10px">النسخ الاحتياطي، البيانات، والدعم الفني</div>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px">
-            <div class="db-feature-card">
-              <div class="db-feature-head">
-                <div class="db-feature-ico" style="background:#dcfce7;color:#16a34a">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                </div>
-                <div>
-                  <div class="db-feature-title">النسخ الاحتياطي والتحديثات</div>
-                  <div class="db-feature-sub">ملخص البيانات المخزنة</div>
-                </div>
-              </div>
-              <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;font-size:.82rem;color:var(--db-text-dim);background:var(--db-surface-2,#f8fafc);border:1px solid var(--db-line);border-radius:10px;padding:10px 12px">
-                <div>الصفوف: <strong id="setDetClassesCount" style="color:var(--db-text)">0</strong></div>
-                <div>المعلمون: <strong id="setDetTeachersCount" style="color:var(--db-text)">0</strong></div>
-                <div>الطلاب: <strong id="setDetStudentsCount" style="color:var(--db-text)">0</strong></div>
-                <div>المواد: <strong id="setDetSubjectsCount" style="color:var(--db-text)">0</strong></div>
-              </div>
-              <div class="db-feature-actions">
-                <button type="button" class="db-feature-btn soft-green" onclick="openSet('setData')">النسخ الاحتياطي والاسترداد</button>
-              </div>
-            </div>
-
-            <div class="db-feature-card">
-              <div class="db-feature-head">
-                <div class="db-feature-ico" style="background:#fdf2f8;color:#db2777">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
-                </div>
-                <div>
-                  <div class="db-feature-title">الدعم الفني والمطور</div>
-                  <div class="db-feature-sub">عبيده العيثاوي — دعم مباشر</div>
-                </div>
-              </div>
-              <div style="display:flex;flex-direction:column;gap:6px;font-size:.82rem;color:var(--db-text-dim);background:var(--db-surface-2,#f8fafc);border:1px solid var(--db-line);border-radius:10px;padding:10px 12px">
-                <div style="display:flex;justify-content:space-between;gap:8px"><span>واتساب الدعم:</span><strong dir="ltr" style="color:#0ea371">07813332882</strong></div>
-                <div style="display:flex;justify-content:space-between;gap:8px"><span>الإصدار:</span><strong id="setDetVersion" style="color:var(--db-text)">2.33</strong></div>
-              </div>
-              <div class="db-feature-actions">
-                <button type="button" class="db-feature-btn soft-green" onclick="$('devBox').hidden=false">التواصل مع الدعم الفني</button>
-              </div>
-            </div>
-          </div>
+          </details>
         </div>
       </div>
     </section>
@@ -9964,8 +10171,8 @@
                 <span class="sec-badge" id="userRoleBadge" style="background:#2487d0;color:#fff">مدير المدرسة</span>
               </div>
 
-              <!-- تفاصيل الحساب في سطر واحد متناسق -->
-              <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:2px">
+              <!-- تفاصيل الحساب بشكل متجاوب -->
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin-top:2px">
                 <div style="background:#f8fafc;padding:10px 14px;border-radius:12px;border:1px solid #e2e8f0">
                   <span style="font-size:0.75rem;color:#64748b;font-weight:700;display:block">اسم المستخدم</span>
                   <strong id="userNameShow"
@@ -9999,7 +10206,7 @@
                 </div>
                 <button type="button" class="btn g s" onclick="openSubInfoOrPayment()"
                   style="margin:0;padding:6px 14px;font-size:0.8rem;border-radius:8px">
-                  ⚡ تفاصيل الاشتراك والتجديد
+                  تفاصيل الاشتراك والتجديد
                 </button>
               </div>
             </div>
@@ -12280,7 +12487,7 @@
     function storageKey() {
       return window._acc ? (KEY + "_" + window._acc) : (KEY + "_guest");
     }
-    const APP_VERSION = "2.33";
+    const APP_VERSION = "2.34";
     const APP_PUBLIC_URL = "https://bmdiq.vercel.app/";
 
     const GUIDE_STEPS = [];
@@ -15131,6 +15338,73 @@ th{background:#145d9b;color:#fff;font-weight:bold}</style></head><body>
         if (b.total !== a.total) return b.total - a.total;
         return arCmp(a.t.name, b.t.name);
       });
+      const viewMode = window._subjectsViewMode || (localStorage.getItem("tt_subjects_view") || "cards");
+      window._subjectsViewMode = viewMode;
+      const cardsEl = $("sCardsGrid");
+      const wrapEl = $("sTableWrap");
+      const toggleBtn = $("sViewToggleBtn");
+      if (toggleBtn) toggleBtn.textContent = (viewMode === "cards") ? "عرض: جدول" : "عرض: بطاقات";
+      if (cardsEl) {
+        cardsEl.hidden = (viewMode !== "cards");
+        cardsEl.style.display = (viewMode === "cards") ? "grid" : "none";
+      }
+      if (wrapEl) {
+        wrapEl.hidden = (viewMode === "cards");
+        wrapEl.style.display = (viewMode === "cards") ? "none" : "block";
+      }
+
+      if (cardsEl && viewMode === "cards") {
+        const orphList = db.subjects.filter(function (s) {
+          if (s.teacherId && teacherName(s.teacherId)) return false;
+          if (!q) return true;
+          return foldTok([s.name, secName(s.sectionId)].join(" ")).includes(foldTok(q));
+        });
+        let cHtml = rows.map(function (r) {
+          const t = r.t, hot = r.total >= maxT;
+          const offs = teacherOffDays(t);
+          const offText = offs.length ? offs.map(dayName).join("، ") : "—";
+          const initCh = String(t.name || "م").trim().charAt(0) || "م";
+          const specTxt = t.spec2 || t.specialty || "بدون اختصاص";
+          return `<div class="db-feature-card">
+            <div class="db-feature-head" style="justify-content:space-between;align-items:flex-start">
+              <div style="display:flex;align-items:center;gap:10px;min-width:0">
+                <div class="db-feature-ico" style="background:#ecfdf5;color:#0ea371;font-weight:800;font-size:.98rem;flex-shrink:0">${esc(initCh)}</div>
+                <div style="min-width:0">
+                  <div class="db-feature-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t.name)}</div>
+                  <div class="db-feature-sub">${esc(specTxt)}</div>
+                </div>
+              </div>
+              <span style="padding:4px 10px;border-radius:999px;font-size:.76rem;font-weight:700;background:${hot ? '#fef2f2' : '#ecfdf5'};color:${hot ? '#dc2626' : '#0ea371'};border:1px solid ${hot ? '#fecaca' : '#a7f3d0'};white-space:nowrap">${r.total} درس${r.asst ? ' +' + r.asst : ''}</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;font-size:.8rem;color:var(--db-text-dim);background:var(--db-surface-2,#f8fafc);border:1px solid var(--db-line);border-radius:10px;padding:9px 11px">
+              <div>المواد: <strong style="color:var(--db-text)">${r.mat || '<span class="muted">لا مواد مسجلة</span>'}</strong></div>
+              <div>الشعب: <strong style="color:var(--db-text)">${r.sec || '—'}</strong></div>
+              <div>الأوف: <strong style="color:${offs.length ? '#d97706' : 'var(--db-text)'}">${esc(offText)}</strong></div>
+            </div>
+            <div class="db-feature-actions">
+              <button type="button" class="db-feature-btn soft-green" onclick="openLoadsEdit('${t.id}')">تعديل النصاب</button>
+              <button type="button" class="db-feature-btn" onclick="openSubjectFor('${t.id}')">+ مادة</button>
+            </div>
+          </div>`;
+        }).join("");
+        let oHtml = orphList.map(function (s) {
+          return `<div class="db-feature-card" style="border-color:#fecaca">
+            <div class="db-feature-head" style="justify-content:space-between;align-items:flex-start">
+              <div>
+                <div class="db-feature-title" style="color:#dc2626">بدون معلم</div>
+                <div class="db-feature-sub">${esc(s.name)} (${+s.weekly || 0} دروس)</div>
+              </div>
+              <span style="padding:4px 10px;border-radius:999px;font-size:.76rem;font-weight:700;background:#fef2f2;color:#dc2626;border:1px solid #fecaca">${esc(secName(s.sectionId) || "—")}</span>
+            </div>
+            <div class="db-feature-actions">
+              <button type="button" class="db-feature-btn soft-green" onclick="editSubject('${s.id}')">تعديل</button>
+              <button type="button" class="db-feature-btn" style="color:#dc2626" onclick="delSubject('${s.id}')">حذف</button>
+            </div>
+          </div>`;
+        }).join("");
+        cardsEl.innerHTML = (cHtml + oHtml) || '<div class="muted" style="grid-column:1/-1;text-align:center;padding:28px;background:var(--db-surface-2,#f8fafc);border:1px solid var(--db-line);border-radius:14px">لا معلمين بعد</div>';
+      }
+
       let html = rows.map(function (r, i) {
         const t = r.t, hot = r.total >= maxT;
         return '<tr class="srow" data-sk="t:' + t.id + '" onclick="selectSubjectRow(\'t\',\'' + t.id + '\')" title="اضغط لتحديد المعلم/ة ثم «✏️ تعديل» من الأعلى">'
@@ -15163,6 +15437,13 @@ th{background:#145d9b;color:#fff;font-weight:bold}</style></head><body>
       const maxS = nSec * nDays * P;
       if ($("sSum")) $("sSum").innerHTML = '<div class="hint" style="margin:0">مجموع الدروس الأسبوعي <strong>' + tot + '</strong> من حد المدرسة <strong>' + maxS + '</strong> (' + nSec + ' شعب × ' + nDays + ' أيام × ' + P + ' دروس) — حد المعلم <strong>' + maxT + '</strong> درس/أسبوع. اضغط «تعديل» لفتح نافذة المواد والنصاب.</div>';
     }
+    window.toggleSubjectsViewMode = function () {
+      var cur = window._subjectsViewMode || (localStorage.getItem("tt_subjects_view") || "cards");
+      var next = (cur === "cards") ? "table" : "cards";
+      window._subjectsViewMode = next;
+      try { localStorage.setItem("tt_subjects_view", next); } catch (e) { }
+      renderSubjects();
+    };
     function selectSubjectRow(kind, id) {
       const key = kind + ":" + id;
       window._sSel = (window._sSel === key) ? null : key;
