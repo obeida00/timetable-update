@@ -1,4 +1,4 @@
-const CACHE_NAME = 'madrasati-cache-v37';
+const CACHE_NAME = 'madrasati-cache-v38';
 const urlsToCache = [
   '/',
   '/index.html',
