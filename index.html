@@ -20756,13 +20756,15 @@ function _loginOk(acc) { try { localStorage.removeItem("tt_lk_" + normAcc(acc));
     }
     function cloudGetSchoolInfo(acc) {
       if (!acc) return Promise.resolve(null);
-      return authFetch(withTok("https://schol-table-bot.iq-school-timetable.workers.dev/api/get_school_info?acc=" + encodeURIComponent(acc), acc))
+      const me = window._acc || acc;
+      const qs = "acc=" + encodeURIComponent(acc) + (me && !sameLoginAcc(me, acc) ? "&as=" + encodeURIComponent(me) : "");
+      return authFetch(withTok("https://schol-table-bot.iq-school-timetable.workers.dev/api/get_school_info?" + qs, me), {}, me)
         .then(function (res) {
           return res.json().then(function (j) { return { status: res.status, body: j }; }).catch(function () { return { status: res.status, body: null }; });
         })
         .then(function (wrap) {
           var d = wrap && wrap.body;
-          if (wrap && wrap.status === 403 && d && d.reason === "auth") handleSessionExpired(d.message);
+          if (wrap && wrap.status === 403 && d && d.reason === "auth" && sameLoginAcc(me, acc)) handleSessionExpired(d.message);
           return d || null;
         })
         .catch(function () { return null; });
