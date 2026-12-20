@@ -19415,7 +19415,7 @@ ${mgr ? `<br><table cellpadding="0" cellspacing="0"><tr><td colspan="18" style="
     function exportPDF() {
       const size = (($("exSize") && $("exSize").value) || "A4").toLowerCase();
       const dir = ($("exDir") && $("exDir").value) || "landscape";
-      const loadLibs = (typeof ensurePdfLibs === "function") ? ensurePdfLibs() : Promise.resolve();
+      const loadLibs = (typeof ensurePrintLibs === "function") ? ensurePrintLibs() : Promise.resolve();
       loadLibs.catch(function () { }).then(function () {
         captureView("jpg", cv => {
           const dataUrl = canvasToJpgDataUrl(cv);
