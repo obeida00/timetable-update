@@ -18180,7 +18180,18 @@ th{background:#145d9b;color:#ffffff;font-weight:bold}</style></head><body>
     }
     function downloadBlob(name, mime, data) {
       window._isExporting = false;
-      const blob = (data instanceof Blob) ? data : new Blob([data], { type: mime });
+      let blob;
+      if (data instanceof Blob) {
+        blob = data;
+      } else if (typeof data === "string" && data.indexOf("data:") === 0 && data.indexOf(";base64,") > 0) {
+        const parts = data.split(";base64,");
+        const bin = atob(parts[1]);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        blob = new Blob([bytes], { type: mime || parts[0].slice(5) || "application/octet-stream" });
+      } else {
+        blob = new Blob([data], { type: mime });
+      }
       function browserSave() {
         const url = URL.createObjectURL(blob);
         if (isIOS()) { window.open(url, "_blank"); return; }
@@ -18876,12 +18887,21 @@ ${mgr ? `<br><table cellpadding="0" cellspacing="0"><tr><td colspan="18" style="
       window._isExporting = false;
       return false;
     }
+    function canvasToJpgDataUrl(cv) {
+      const out = document.createElement("canvas");
+      out.width = cv.width;
+      out.height = cv.height;
+      const ctx = out.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, out.width, out.height);
+      ctx.drawImage(cv, 0, 0);
+      return out.toDataURL("image/jpeg", 0.95);
+    }
     function exportJPG() {
-      captureView("png", cv => {
-        // استخدام أعلى جودة PNG خالية من أي ضغط أو بكسلة لحفظ كامل وضوح الخطوط عند التكبير
-        const data = cv.toDataURL("image/png");
-        if (!saveViaApp(data, "جدول_الدروس.png", "تم تصدير الصورة بجودة فائقة (PNG)")) {
-          downloadBlob("جدول_الدروس.png", "image/png", data);
+      captureView("jpg", cv => {
+        const data = canvasToJpgDataUrl(cv);
+        if (!saveViaApp(data, "جدول_الدروس.jpg", "تم تصدير الصورة بصيغة JPG بنجاح")) {
+          downloadBlob("جدول_الدروس.jpg", "image/jpeg", data);
         }
       });
     }
@@ -19393,33 +19413,67 @@ ${mgr ? `<br><table cellpadding="0" cellspacing="0"><tr><td colspan="18" style="
     }
 
     function exportPDF() {
-      captureView("png", cv => {
-        const size = ($("exSize") && $("exSize").value) || "A4";
-        const dir = ($("exDir") && $("exDir").value) || "landscape";
-        const dataUrl = cv.toDataURL("image/png");
-        let f = $("printFrame");
-        if (f) { f.remove(); f = null; }
-        f = document.createElement("iframe");
-        f.id = "printFrame";
-        f.setAttribute("sandbox", "allow-same-origin allow-modals");
-        f.setAttribute("style", "position:fixed;right:-9999px;width:0;height:0;border:0");
-        document.body.appendChild(f);
-        const d = f.contentDocument || f.contentWindow.document;
-        d.open();
-        d.title = "";
-        d.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title></title><style>
-      @page{size:${size} ${dir};margin:0}
+      const size = (($("exSize") && $("exSize").value) || "A4").toLowerCase();
+      const dir = ($("exDir") && $("exDir").value) || "landscape";
+      const loadLibs = (typeof ensurePdfLibs === "function") ? ensurePdfLibs() : Promise.resolve();
+      loadLibs.catch(function () { }).then(function () {
+        captureView("jpg", cv => {
+          const dataUrl = canvasToJpgDataUrl(cv);
+          const JsPDF = (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
+          if (JsPDF) {
+            try {
+              const pdf = new JsPDF({
+                orientation: dir === "portrait" ? "portrait" : "landscape",
+                unit: "mm",
+                format: size === "a3" ? "a3" : "a4"
+              });
+              const pw = pdf.internal.pageSize.getWidth();
+              const ph = pdf.internal.pageSize.getHeight();
+              const margin = 4;
+              const maxW = pw - margin * 2;
+              const maxH = ph - margin * 2;
+              const ratio = cv.height / cv.width;
+              let w = maxW;
+              let h = w * ratio;
+              if (h > maxH) {
+                h = maxH;
+                w = h / ratio;
+              }
+              const x = (pw - w) / 2;
+              const y = (ph - h) / 2;
+              pdf.addImage(dataUrl, "JPEG", x, y, w, h, undefined, "FAST");
+              const pdfBlob = pdf.output("blob");
+              window._isExporting = false;
+              downloadBlob("جدول_الدروس.pdf", "application/pdf", pdfBlob);
+              try { okNote("تم حفظ ملف PDF بنجاح"); } catch (eN) { }
+              return;
+            } catch (ePdf) { }
+          }
+          window._isExporting = false;
+          let f = $("printFrame");
+          if (f) { f.remove(); f = null; }
+          f = document.createElement("iframe");
+          f.id = "printFrame";
+          f.setAttribute("sandbox", "allow-same-origin allow-modals");
+          f.setAttribute("style", "position:fixed;right:-9999px;width:0;height:0;border:0");
+          document.body.appendChild(f);
+          const d = f.contentDocument || f.contentWindow.document;
+          d.open();
+          d.title = "";
+          d.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title></title><style>
+      @page{size:${size.toUpperCase()} ${dir};margin:0}
       html,body{margin:0;padding:0;width:100%;height:100%;background:#fff;overflow:hidden}
       img{width:100%;height:100%;object-fit:contain;display:block}</style></head><body><img src="${dataUrl}"></body></html>`);
-        d.close();
-        setTimeout(() => {
-          try {
-            f.contentWindow.focus();
-            f.contentWindow.print();
-          } catch (e) {
-            window.print();
-          }
-        }, 350);
+          d.close();
+          setTimeout(() => {
+            try {
+              f.contentWindow.focus();
+              f.contentWindow.print();
+            } catch (e) {
+              window.print();
+            }
+          }, 350);
+        });
       });
     }
     function printView() { exportPDF(); }
