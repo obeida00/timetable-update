@@ -7423,14 +7423,19 @@
 
     /* Main Content Column */
     .db-main {
-      flex: 1;
+      flex: 1 1 auto;
       min-width: 0;
+      max-width: calc(100% - 250px);
       margin-right: 250px;
       padding: 18px 22px 26px;
       display: flex;
       flex-direction: column;
       gap: 14px;
+      box-sizing: border-box;
     }
+    html, body { overflow-x: clip; }
+    .db-shell { max-width: 100%; box-sizing: border-box; }
+    #homeSection, .db-feature-grid, .db-feature-card { min-width: 0; max-width: 100%; box-sizing: border-box; }
 
     /* Setup Wizard Strip (.wz-indicator) */
     .wz-indicator {
@@ -7836,6 +7841,7 @@
       }
       .db-main {
         margin-right: 0 !important;
+        max-width: 100% !important;
         padding: 12px 12px 76px;
       }
       .db-quick-actions {
@@ -13907,9 +13913,35 @@ function canPerm(k) {
       if (had) { try { toast("تم تسجيل خروجك — سجّل دخولك مجدداً"); } catch (eT) { } }
     }
     window.forceSessionLogout = forceSessionLogout;
+    var _sessExpCheck = null;
     function handleSessionExpired(msg) {
       if (!window._acc && !window._serverVerifiedAcc) return;
-      forceSessionLogout(msg || "انتهت جلستك أو رفضها السيرفر — سجّل دخولك مجدداً");
+      // رفض عابر (تأخر اتساق تخزين السيرفر بعد الدخول مباشرة) لا يُخرج فوراً:
+      // نعيد التحقق من الجلسة عبر /api/auth/me بضع مرات قبل الخروج القسري.
+      var acc = String(window._acc || window._serverVerifiedAcc || "");
+      var tok = acc ? sessTok(acc) : "";
+      if (!acc || !tok) { forceSessionLogout(msg || "انتهت جلستك أو رفضها السيرفر — سجّل دخولك مجدداً"); return; }
+      if (_sessExpCheck) return;
+      var attempts = 0;
+      var recheck = function () {
+        attempts++;
+        authFetch(SERVER_ORIGIN + "/api/auth/me", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ acc: acc })
+        }, acc).then(function (res) {
+          return res.json().then(function (j) { return { status: res.status, body: j }; }).catch(function () { return { status: res.status, body: null }; });
+        }).then(function (wrap) {
+          if (wrap && wrap.body && wrap.body.ok) { _sessExpCheck = null; return; }
+          if (attempts < 4 && wrap && wrap.status === 403) { setTimeout(recheck, 4000); return; }
+          _sessExpCheck = null;
+          if (wrap && wrap.status === 403) forceSessionLogout(msg || "انتهت جلستك أو رفضها السيرفر — سجّل دخولك مجدداً");
+        }).catch(function () {
+          if (attempts < 4) { setTimeout(recheck, 4000); return; }
+          _sessExpCheck = null;
+        });
+      };
+      _sessExpCheck = true;
+      setTimeout(recheck, 1500);
     }
     window.handleSessionExpired = handleSessionExpired;
     var _verifyPromise = null, _verifyAcc = "";
@@ -18971,7 +19003,7 @@ ${mgr ? `<br><table cellpadding="0" cellspacing="0"><tr><td colspan="18" style="
       else { for (var k in srcH) headers[k] = srcH[k]; }
       var tok = "";
       if (headers.Authorization && /^Bearer\s+\S+/.test(headers.Authorization)) tok = headers.Authorization.replace(/^Bearer\s+/, "");
-      if (!tok) tok = sessTok(window._acc || "") || sessTok(acc || "");
+      if (!tok) tok = sessTok(acc || "") || sessTok(window._acc || "");
       if (!tok && !_isPublicApi(cleanUrl)) {
         var err = new Error("auth_required"); err.reason = "auth";
         return Promise.reject(err);
@@ -20756,15 +20788,14 @@ function _loginOk(acc) { try { localStorage.removeItem("tt_lk_" + normAcc(acc));
     }
     function cloudGetSchoolInfo(acc) {
       if (!acc) return Promise.resolve(null);
-      const me = window._acc || acc;
-      const qs = "acc=" + encodeURIComponent(acc) + (me && !sameLoginAcc(me, acc) ? "&as=" + encodeURIComponent(me) : "");
-      return authFetch(withTok("https://schol-table-bot.iq-school-timetable.workers.dev/api/get_school_info?" + qs, me), {}, me)
+      return authFetch(withTok("https://schol-table-bot.iq-school-timetable.workers.dev/api/get_school_info?acc=" + encodeURIComponent(acc), acc))
         .then(function (res) {
           return res.json().then(function (j) { return { status: res.status, body: j }; }).catch(function () { return { status: res.status, body: null }; });
         })
         .then(function (wrap) {
           var d = wrap && wrap.body;
-          if (wrap && wrap.status === 403 && d && d.reason === "auth" && sameLoginAcc(me, acc)) handleSessionExpired(d.message);
+          if (wrap && wrap.status === 403 && d && d.reason === "auth"
+            && window._acc && typeof sameLoginAcc === "function" && sameLoginAcc(acc, window._acc)) handleSessionExpired(d.message);
           return d || null;
         })
         .catch(function () { return null; });
@@ -21021,17 +21052,14 @@ function _loginOk(acc) { try { localStorage.removeItem("tt_lk_" + normAcc(acc));
         if (r && r.ok) {
           applySchoolInfo(r);
         }
-        // تحقق دائم من الفريق: إذا كنا منضمين سابقاً لمدرسة نتأكد أننا ما زلنا من أعضائها
-        if (savedSchool && String(savedSchool) !== String(myAcc)) {
-          cloudGetSchoolInfo(savedSchool).then(function (r2) {
-            if (!r2) return;
-            if (r2.ok === false && r2.not_found) { handleRemovedFromSchool(); return; }
-            if (r2.ok) {
-              var mine = (r2.owner_acc === myAcc) || (r2.members || []).some(function (m) { return m && m.account === myAcc; });
-              if (!mine) handleRemovedFromSchool();
-              else if (!(r && r.ok)) applySchoolInfo(r2);
-            }
-          }).catch(function () { });
+        // ملاحظة: لا نستعلم بحساب المالك (savedSchool) بتوكننا — السيرفر يرفضه
+        // بحق وكان يسبب خروجاً قسرياً. استعلام حسابنا نفسه يرجع عضويتنا/إزالتنا.
+        if (r && r.ok && r.is_owner && savedSchool && String(savedSchool) !== String(myAcc)) {
+          try {
+            if (db.settings) delete db.settings.linkedSchool;
+            localStorage.removeItem("tt_linked_school_" + myAcc);
+            localStorage.removeItem("tt_linked_school_" + normAcc(myAcc));
+          } catch (eStale) { }
         }
       }).catch(function () {
         const api = pyApi();
