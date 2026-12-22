@@ -13959,6 +13959,18 @@ function canPerm(k) {
         try { showLoginBox(); loginMsg("سجّل دخولك للمتابعة"); } catch (eLb) { }
         return Promise.resolve(false);
       }
+      function allowOfflineBoot() {
+        window._acc = acc;
+        window._serverVerifiedAcc = acc;
+        window._offlineBoot = true;
+        try { hideLoginBox(); } catch (eHb) { }
+        try { applyGate(localStatus()); } catch (eGate) { }
+        try { note("📡 وضع عدم الاتصال: التطبيق يعمل ببياناتك المحفوظة"); } catch (eNt) { }
+        return true;
+      }
+      if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        return Promise.resolve(allowOfflineBoot());
+      }
       _verifyAcc = acc;
       _verifyPromise = authFetch(SERVER_ORIGIN + "/api/auth/me", {
         method: "POST", headers: { "Content-Type": "application/json" },
@@ -14004,16 +14016,14 @@ function canPerm(k) {
           return true;
         }
         if (wrap && (wrap.status >= 500 || !j)) {
-          try { showLoginBox(); loginMsg("تعذّر التحقق من جلستك مع السيرفر — تحقق من الإنترنت ثم أعد المحاولة أو سجّل دخولك"); } catch (eLb) { }
-          return false;
+          return allowOfflineBoot();
         }
         // رفض صريح من السيرفر: خروج ومسح جلسة
         forceSessionLogout((j && j.message) || "رفض السيرفر جلستك — سجّل دخولك مجدداً");
         return false;
       }).catch(function () {
         _verifyPromise = null;
-        try { showLoginBox(); loginMsg("تعذّر التحقق من جلستك مع السيرفر — تحقق من الإنترنت ثم أعد المحاولة أو سجّل دخولك"); } catch (eLb) { }
-        return false;
+        return allowOfflineBoot();
       });
       return _verifyPromise;
     }
@@ -21524,6 +21534,18 @@ function _loginOk(acc) { try { localStorage.removeItem("tt_lk_" + normAcc(acc));
     window.addEventListener("online", function () {
       try {
         if (window._acc) {
+          if (window._offlineBoot && typeof verifySessionWithServer === "function") {
+            window._offlineBoot = false;
+            window._serverVerifiedAcc = "";
+            verifySessionWithServer(window._acc).then(function (ok) {
+              if (ok) {
+                syncToCloudNow(false);
+                refreshTeamMembers();
+                okNote("🟢 تم استعادة الاتصال بالإنترنت والمزامنة بنجاح");
+              }
+            });
+            return;
+          }
           syncToCloudNow(false);
           refreshTeamMembers();
           okNote("🟢 تم استعادة الاتصال بالإنترنت والمزامنة بنجاح");
