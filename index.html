@@ -8949,7 +8949,7 @@
             </div>
           </div>
           <div class="db-header-pills">
-            <span class="db-pill" id="dbStudyStatusPill" style="background:#f8fafc;border-color:rgba(15,23,42,.1);color:#64748b">🌙 خارج أوقات الدراسة</span>
+            <span class="db-pill" id="dbStudyStatusPill" style="background:#f0fdf9;border:1px solid #a7f3d0;color:#065f46;font-weight:800">🕒 --:--:--</span>
           </div>
         </div>
 
@@ -13297,63 +13297,23 @@ function canPerm(k) {
           var todayTxt = "📅 " + new Date().toLocaleDateString("ar-IQ", { day: "numeric", month: "long", year: "numeric" });
           if (topDtEl) topDtEl.textContent = todayTxt;
         } catch (eD) { }
-        // تحديث حالة أوقات الدراسة / العطلة (الجمعة والسبت)
-        var stPill = document.getElementById("dbStudyStatusPill");
-        if (stPill) {
-          var dayIdx = nowD.getDay();
-          var dayNames = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
-          var todayName = dayNames[dayIdx];
-          var schoolDays = (db.settings && Array.isArray(db.settings.days) && db.settings.days.length)
-            ? db.settings.days
-            : [0, 1, 2, 3, 4];
-          var isSchoolDay = schoolDays.some(function (d) { return Number(d) === dayIdx || String(d) === todayName; });
-          if (!isSchoolDay) {
-            stPill.className = "db-pill";
-            stPill.style.cssText = "background:#f8fafc;border-color:rgba(15,23,42,.1);color:#64748b";
-            stPill.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span>يوم عطلة (' + todayName + ')</span>';
-          } else {
-            var minsNow = nowD.getHours() * 60 + nowD.getMinutes();
-            var stParts = String((db.settings && (db.settings.schoolStartTime || db.settings.startTime)) || "08:00").split(":");
-            var startM = (parseInt(stParts[0], 10) || 8) * 60 + (parseInt(stParts[1], 10) || 0);
-            var endM = startM + ((+((db.settings && db.settings.periods) || 6)) * (+((db.settings && db.settings.lessonDuration) || 45)));
-            try {
-              if (typeof calcPeriodStarts === "function") {
-                var pArr = calcPeriodStarts(db.settings, (db.settings && db.settings.periods) || 6);
-                if (pArr && pArr.length) {
-                  startM = pArr[0].startM;
-                  endM = pArr[pArr.length - 1].endM;
-                }
-              }
-            } catch (ePs) { }
-            function fmt12Ar(m) {
-              var hh = Math.floor(m / 60) % 24, mm = m % 60;
-              var ap = hh >= 12 ? "م" : "ص";
-              var h12 = hh % 12 || 12;
-              return h12 + ":" + String(mm).padStart(2, "0") + " " + ap;
-            }
-            function fmtRemAr(diff) {
-              var h = Math.floor(diff / 60), m = diff % 60;
-              if (h > 0 && m > 0) return h + " س و" + m + " د";
-              if (h > 0) return h + " ساعة";
-              return m + " دقيقة";
-            }
-            if (minsNow < startM) {
-              stPill.className = "db-pill";
-              stPill.style.cssText = "background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8";
-              stPill.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>باقي ' + fmtRemAr(startM - minsNow) + ' لبدء الدوام (' + fmt12Ar(startM) + ')</span>';
-            } else if (minsNow >= startM && minsNow <= endM) {
-              stPill.className = "db-pill is-live";
-              stPill.style.cssText = "";
-              stPill.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>داخل أوقات الدراسة · ينتهي ' + fmt12Ar(endM) + ' (باقي ' + fmtRemAr(endM - minsNow) + ')</span>';
-            } else {
-              stPill.className = "db-pill";
-              stPill.style.cssText = "background:#f8fafc;border-color:rgba(15,23,42,.1);color:#64748b";
-              stPill.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span>انتهى الدوام (' + fmt12Ar(endM) + ') · يبدأ ' + fmt12Ar(startM) + '</span>';
-            }
-          }
-          if (!window._studyPillTimer) {
-            window._studyPillTimer = setInterval(function () { try { if (typeof updateEMISHomeStats === "function") updateEMISHomeStats(); } catch (eT) { } }, 60000);
-          }
+        // ساعة التوقيت المحلي الحية (ساعة:دقيقة:ثانية صباحاً/مساءً)
+        function updateLocalClockPill() {
+          var stPill = document.getElementById("dbStudyStatusPill");
+          if (!stPill) return;
+          var d = new Date();
+          var hh = d.getHours();
+          var mm = String(d.getMinutes()).padStart(2, "0");
+          var ss = String(d.getSeconds()).padStart(2, "0");
+          var ap = hh >= 12 ? "مساءً" : "صباحاً";
+          var h12 = String(hh % 12 || 12).padStart(2, "0");
+          stPill.className = "db-pill";
+          stPill.style.cssText = "background:#f0fdf9;border:1px solid #a7f3d0;color:#065f46;font-weight:800";
+          stPill.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span style="direction:ltr;display:inline-block">' + h12 + ':' + mm + ':' + ss + '</span> <span>' + ap + '</span>';
+        }
+        updateLocalClockPill();
+        if (!window._studyPillTimer) {
+          window._studyPillTimer = setInterval(updateLocalClockPill, 1000);
         }
         var barEl = document.getElementById("dbSetupBar");
         var txtEl = document.getElementById("dbSetupText");
