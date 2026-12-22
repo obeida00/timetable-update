@@ -1,4 +1,4 @@
-const CACHE_NAME = 'madrasati-cache-v39';
+const CACHE_NAME = 'madrasati-cache-v40';
 const urlsToCache = [
   '/',
   '/index.html',
@@ -43,10 +43,20 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Network First with Fallback to Cache for Navigation/Documents
+  // Network First with 3s Timeout & Fallback to Cache for Navigation/Documents
   if (event.request.mode === 'navigate' || event.request.destination === 'document' || url.pathname === '/app' || url.pathname === '/' || url.pathname === '/index.html') {
+    const netWithTimeout = new Promise((resolve, reject) => {
+      const t = setTimeout(() => reject(new Error('timeout')), 3000);
+      fetch(event.request).then(resp => {
+        clearTimeout(t);
+        resolve(resp);
+      }, err => {
+        clearTimeout(t);
+        reject(err);
+      });
+    });
     event.respondWith(
-      fetch(event.request)
+      netWithTimeout
         .then(networkResponse => {
           if (networkResponse && networkResponse.status === 200) {
             const respClone = networkResponse.clone();
