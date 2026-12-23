@@ -10091,7 +10091,7 @@
             <p class="db-header-sub" style="margin:2px 0 0">إدارة الحساب وأوقات الدوام والاشتراك والنسخ الاحتياطي</p>
           </div>
         </div>
-        <span class="ver-chip" id="settingsVerChip">الإصدار 2.35</span>
+        <span class="ver-chip" id="settingsVerChip">الإصدار 2.36</span>
       </div>
 
       <div class="no-print" style="display:flex;flex-direction:column;gap:18px">
@@ -10111,7 +10111,7 @@
           </div>
           <div style="background:var(--db-surface-2,#f8fafc);border:1px solid var(--db-line);border-radius:14px;padding:12px 14px">
             <span style="display:block;font-size:.76rem;color:var(--db-text-dim);font-weight:600">إصدار النظام</span>
-            <strong id="setSumVer" style="display:block;font-size:.96rem;color:var(--db-text);margin-top:3px">2.35</strong>
+            <strong id="setSumVer" style="display:block;font-size:.96rem;color:var(--db-text);margin-top:3px">2.36</strong>
           </div>
         </div>
 
@@ -10273,7 +10273,7 @@
                 <div class="db-acc-kv"><span>الطلاب:</span><strong id="setDetStudentsCount">0</strong></div>
                 <div class="db-acc-kv"><span>المواد:</span><strong id="setDetSubjectsCount">0</strong></div>
                 <div class="db-acc-kv"><span>واتساب الدعم:</span><strong dir="ltr" style="color:#0ea371">07813332882</strong></div>
-                <div class="db-acc-kv"><span>الإصدار:</span><strong id="setDetVersion">2.35</strong></div>
+                <div class="db-acc-kv"><span>الإصدار:</span><strong id="setDetVersion">2.36</strong></div>
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap">
                 <button type="button" class="btn g s" onclick="openSet('setData')">النسخ الاحتياطي والاسترداد</button>
@@ -12732,7 +12732,7 @@
     function storageKey() {
       return window._acc ? (KEY + "_" + window._acc) : (KEY + "_guest");
     }
-    const APP_VERSION = "2.35";
+    const APP_VERSION = "2.36";
     const APP_PUBLIC_URL = "https://bmdiq.vercel.app/";
 
     const GUIDE_STEPS = [];
@@ -16422,6 +16422,8 @@ th{background:#145d9b;color:#fff;font-weight:bold}</style></head><body>
       else if (curRole && curRole !== "owner") roleSub = "مساعد / مراقب";
       if (roleBadge && roleBadge.textContent) roleSub = roleBadge.textContent;
       if (topRoleEl) topRoleEl.textContent = roleSub;
+      const sideRoleEl = document.getElementById("dbSideProfileRole");
+      if (sideRoleEl) sideRoleEl.textContent = roleSub;
 
       // تحديث اسم المدرسة في التذييل
       const footerScEl = document.getElementById("footerSchoolShow");
@@ -20813,7 +20815,8 @@ function _loginOk(acc) { try { localStorage.removeItem("tt_lk_" + normAcc(acc));
     function cloudGetSchoolInfo(acc) {
       if (!acc) return Promise.resolve(null);
       const me = window._acc || acc;
-      const qs = "acc=" + encodeURIComponent(acc) + (me && !sameLoginAcc(me, acc) ? "&as=" + encodeURIComponent(me) : "");
+      const sinceTs = (!window._isOwner && _sharedTsApplied > 0) ? ("&since_ts=" + encodeURIComponent(String(_sharedTsApplied))) : "";
+      const qs = "acc=" + encodeURIComponent(acc) + (me && !sameLoginAcc(me, acc) ? "&as=" + encodeURIComponent(me) : "") + sinceTs;
       return authFetch(withTok("https://schol-table-bot.iq-school-timetable.workers.dev/api/get_school_info?" + qs, me), {}, me)
         .then(function (res) {
           return res.json().then(function (j) { return { status: res.status, body: j }; }).catch(function () { return { status: res.status, body: null }; });
@@ -20960,7 +20963,7 @@ function _loginOk(acc) { try { localStorage.removeItem("tt_lk_" + normAcc(acc));
         }
       } else {
         if (r.shared_data) mergeSharedIfNewer(r.shared_data, r.shared_ts || 0);
-        else if (r.owner_acc) cloudFetchData(r.owner_acc).then(function (d) { mergeSharedIfNewer(d, 0); });
+        else if (!r.data_unchanged && r.owner_acc) cloudFetchData(r.owner_acc).then(function (d) { mergeSharedIfNewer(d, 0); });
       }
       try { renderJoinRequests(r.join_requests || []); } catch (e) { }
       // هل تمت الموافقة على طلب انضمامنا؟
@@ -21055,11 +21058,15 @@ function _loginOk(acc) { try { localStorage.removeItem("tt_lk_" + normAcc(acc));
         }
       }).catch(function () { note("تعذر الاتصال بالسيرفر"); });
     }
-    function refreshTeamMembers() {
+    function refreshTeamMembers(force) {
       const myAcc = window._acc || "";
       if (!myAcc) return;
       if (!window._serverVerifiedAcc || !sameLoginAcc(window._serverVerifiedAcc, myAcc)) return;
       if (window._isRemovedAccount) return;
+      if (!force && window._teamFetchInFlight) return;
+      window._teamFetchInFlight = true;
+      const reqSeq = (window._teamReqSeq = (window._teamReqSeq || 0) + 1);
+      const startedAt = Date.now();
       try {
         var cached = window._schoolMembers || (db && db.settings && db.settings.teamMembers) || [];
         var sc0 = (db && db.settings && db.settings.schoolCode) || "";
@@ -21072,8 +21079,10 @@ function _loginOk(acc) { try { localStorage.removeItem("tt_lk_" + normAcc(acc));
         }
       } catch (eC) { }
       var savedSchool = (db.settings && db.settings.linkedSchool) || localStorage.getItem("tt_linked_school_" + myAcc) || "";
-      // الاستعلام السحابي المباشر دائماً لضمان وصول أحدث جدول واشتراك المالك
+      // الاستعلام السحابي المباشر الخفيف لضمان وصول أحدث دور وجدول واشتراك فوراً
       cloudGetSchoolInfo(myAcc).then(function (r) {
+        if (reqSeq !== window._teamReqSeq) return;
+        if ((window._memberMutatingAt || 0) > startedAt) return;
         if (r && r.removed && r.is_owner !== true && r.ok !== true) { handleRemovedFromSchool(); return; }
         if (r && r.ok) {
           applySchoolInfo(r);
@@ -21090,6 +21099,8 @@ function _loginOk(acc) { try { localStorage.removeItem("tt_lk_" + normAcc(acc));
       }).catch(function () {
         const api = pyApi();
         if (api && api.get_school_info) api.get_school_info().then(applySchoolInfo).catch(function () { });
+      }).finally(function () {
+        if (reqSeq === window._teamReqSeq) window._teamFetchInFlight = false;
       });
     }
 
@@ -21474,13 +21485,13 @@ function _loginOk(acc) { try { localStorage.removeItem("tt_lk_" + normAcc(acc));
     window.addEventListener("beforeunload", function () { try { clearTimeout(_saveT); flushSave(); } catch (e) { } });
     document.addEventListener("visibilitychange", function () { if (document.hidden) { try { clearTimeout(_saveT); flushSave(); } catch (e) { } } });
     setInterval(function () { try { flushSave(); } catch (e) { } }, 8000);
-    setInterval(function () {
+    window.addEventListener("focus", function () {
       try {
-        if (!document.hidden && navigator.onLine && window._acc && typeof refreshTeamMembers === "function") {
-          refreshTeamMembers();
+        if (navigator.onLine && window._acc && typeof refreshTeamMembers === "function") {
+          refreshTeamMembers(true);
         }
       } catch (e) { }
-    }, 10000);
+    });
     // فحص فوري عند العودة للتطبيق
     document.addEventListener("visibilitychange", function () {
       try {
@@ -21746,22 +21757,22 @@ function _loginOk(acc) { try { localStorage.removeItem("tt_lk_" + normAcc(acc));
       });
     }
     setTimeout(function () { checkAppUpdate(false); }, 600);
-    // مزامنة سحابية فورية كل 5 ثوانٍ للأعضاء + كل 20 ثانية للمالك والتحديثات
+    // مزامنة سحابية خفيفة وسريعة كل 2.5 ثانية للأدوار والفريق + كل 20 ثانية للمالك والتحديثات
     var _syncCounter = 0;
     setInterval(function () {
-      if (document.hidden) return;
+      if (document.hidden || !navigator.onLine) return;
       _syncCounter++;
-      // مزامنة فريق العمل وجلب بيانات المالك كل 5 ثوانٍ
+      // مزامنة سريعة للأدوار وفريق العمل كل 2.5 ثانية (طلب خفيف جداً باستخدام since_ts)
       try { refreshTeamMembers(); } catch (e) { }
-      // مزامنة بيانات التطبيق للمالك كل 20 ثانية (كل 4 دورات)
-      if (_syncCounter % 4 === 0) {
+      // مزامنة بيانات التطبيق للمالك كل 20 ثانية (كل 8 دورات)
+      if (_syncCounter % 8 === 0) {
         try { if (window._acc) syncToCloudNow(false); } catch (e) { }
         try { /* update moved */ } catch (e) { }
       }
-      if (_syncCounter % 12 === 0) {
+      if (_syncCounter % 24 === 0) {
         try { checkAppUpdate(false); } catch (e) { }
       }
-    }, 5000);
+    }, 2500);
 
     let selectedImages = [];
 
@@ -23159,7 +23170,17 @@ function _loginOk(acc) { try { localStorage.removeItem("tt_lk_" + normAcc(acc));
       }
       role = (role === "viewer") ? "viewer" : (role === "manager" ? "manager" : "assistant");
       var perms = defaultClientPerms(role);
+      var prevMembers = (window._schoolMembers || []).map(function (x) { return Object.assign({}, x); });
       window._memberMutatingAt = Date.now();
+      // تحديث فوري على واجهة المالك (Optimistic UI) قبل رد السيرفر
+      window._schoolMembers = (window._schoolMembers || []).map(function (x) {
+        if (x && typeof sameLoginAcc === "function" && sameLoginAcc(x.account, memberAcc)) {
+          return Object.assign({}, x, { role: role, perms: perms });
+        }
+        return x;
+      });
+      if (typeof db !== 'undefined' && db && db.settings) db.settings.teamMembers = window._schoolMembers;
+      renderMembersUI(window._schoolMembers, true, null);
       if (selEl) selEl.disabled = true;
       authFetch("https://schol-table-bot.iq-school-timetable.workers.dev/api/update_member", {
         method: "POST", headers: { "Content-Type": "application/json" },
@@ -23175,11 +23196,15 @@ function _loginOk(acc) { try { localStorage.removeItem("tt_lk_" + normAcc(acc));
           renderMembersUI(window._schoolMembers, true, null);
           okNote(role === "viewer" ? "✅ تم تغيير الدور إلى: مساعد" : (role === "manager" ? "✅ تم تغيير الدور إلى: مدير" : "✅ تم تغيير الدور إلى: معاون"));
         } else {
+          window._schoolMembers = prevMembers;
+          if (typeof db !== 'undefined' && db && db.settings) db.settings.teamMembers = prevMembers;
           renderMembersUI(window._schoolMembers, true, null);
           note((res && res.message) || "تعذر حفظ الصلاحية");
         }
       }).catch(function () {
         if (selEl) selEl.disabled = false;
+        window._schoolMembers = prevMembers;
+        if (typeof db !== 'undefined' && db && db.settings) db.settings.teamMembers = prevMembers;
         renderMembersUI(window._schoolMembers, true, null);
         note("تعذر الاتصال بالسيرفر");
       });
@@ -28204,7 +28229,10 @@ function _loginOk(acc) { try { localStorage.removeItem("tt_lk_" + normAcc(acc));
         try { setServerRole(res.my_role, res.owner_acc || window._acc, res.my_perms); } catch (e) { }
       }
       var el = document.getElementById("userTopRole");
-      if (el) el.textContent = res.role_label || this.label();
+      var lbl = res.role_label || this.label();
+      if (el) el.textContent = lbl;
+      var sp = document.getElementById("dbSideProfileRole");
+      if (sp) sp.textContent = lbl;
       if (typeof applyPermNav === "function") { try { applyPermNav(); } catch (e) { } }
     },
     refreshMe: function () {
