@@ -3,7 +3,7 @@
     "ico": "https://raw.githubusercontent.com/obeida00/timetable-update/main/app.ico",
     "logo": "https://raw.githubusercontent.com/obeida00/timetable-update/main/logo.png",
     "mobileBundle": "https://raw.githubusercontent.com/obeida00/timetable-update/main/mobile_bundle.zip",
-    "version": "2.35",
+    "version": "2.36",
     "force": true,
-    "notes": "تحديث 2.35: الساعة المحلية الحية في الصفحة الرئيسية، تحسينات الأدوار والمزامنة وواجهة الهاتف."
+    "notes": "تحديث 2.36: تسريع تحديث الأدوار فورياً عند الطرفين، مزامنة خفيفة بدون إعادة تحميل البيانات، وتثبيت لون الشريط السفلي في أندرويد."
 }
